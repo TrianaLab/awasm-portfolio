@@ -3,7 +3,6 @@
   import ExternalLink from './ExternalLink.svelte';
   import type { Resume } from '../lib/schema';
   import { CONTACT, CTA, HERO_ART, HERO_LEDE, PRINCIPLES } from '../lib/portfolio';
-  import { DOMAIN } from '../lib/config';
   import { blockLetters } from '../lib/blockletters';
   import {
     currentRole,
@@ -28,8 +27,6 @@
   const groups = $derived(experienceGroups(resume));
   const certificates = $derived(resume.certificates ?? []);
   const art = HERO_ART.map(blockLetters);
-  // neofetch's `user@host` line: first name @ the site's domain.
-  const user = $derived((basics.name ?? 'user').split(' ')[0].toLowerCase());
   // "CKA: Certified Kubernetes Administrator" → "CKA". Entries without a
   // short acronym prefix are left out of the one-line summary.
   const certShort = $derived(
@@ -58,7 +55,7 @@
        sentence and one primary action (Hick's law); the terminal is offered
        as a prompt rather than a third button. -->
   <section class="win focus hero" aria-labelledby="hero-name">
-    <p class="win-title" aria-hidden="true">{user}@{DOMAIN}: ~</p>
+    <p class="win-title" aria-hidden="true">neofetch</p>
     <div class="win-body">
       <div class="neofetch">
         <div class="art" aria-hidden="true">
@@ -70,8 +67,6 @@
         </div>
         <div class="info">
           <h1 id="hero-name" class="sr-only">{basics.name}</h1>
-          <p class="userhost" aria-hidden="true">{user}<span>@</span>{DOMAIN}</p>
-          <p class="rule" aria-hidden="true">{'-'.repeat(user.length + DOMAIN.length + 1)}</p>
           <dl class="kv">
             {#if title}
               <div><dt>Role</dt><dd>{title}</dd></div>
@@ -106,7 +101,7 @@
       </div>
 
       <a class="prompt-link" href={CTA.terminal.href}>
-        <span class="ps1" aria-hidden="true"><b>{user}@{DOMAIN.split('.')[0]}</b>:<i>~</i>$</span>
+        <span class="ps1" aria-hidden="true"><i>~</i>$</span>
         <span class="cmd">{CTA.terminal.command}</span><span class="cursor" aria-hidden="true"></span>
         <span class="prompt-text">{CTA.terminal.label}</span>
       </a>
@@ -458,19 +453,6 @@
     flex: 1 1 32ch;
     min-width: 0;
   }
-  .userhost {
-    margin: 0;
-    font-weight: 700;
-    color: var(--color-primary-ink);
-  }
-  .userhost span {
-    color: var(--color-text);
-  }
-  .rule {
-    margin: 0;
-    color: var(--color-border-strong);
-    overflow: hidden;
-  }
 
   /* neofetch's `Key: value` rows. */
   .kv {
@@ -523,10 +505,6 @@
     margin-top: 1.5rem;
     color: var(--color-text);
     text-decoration: none;
-  }
-  .ps1 b {
-    font-weight: 400;
-    color: var(--color-primary-ink);
   }
   .ps1 i {
     font-style: normal;

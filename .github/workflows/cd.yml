@@ -65,6 +65,10 @@ jobs:
         with:
           go-version: '1.27'
 
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+
       - name: Build WebAssembly bundle
         run: make build VERSION=${{ needs.resolve.outputs.tag }}
 
