@@ -251,7 +251,7 @@ func buildVolunteer(mk func(kind, name string) models.Meta) []types.Volunteer {
 			Position:     "Author and maintainer",
 			URL:          "https://github.com/TrianaLab/pacto",
 			StartDate:    "2026-03-03",
-			Summary:      "Tells you which services a change breaks before it ships, and checks what is actually running. Each service has one YAML contract in the OCI registry the team already runs: who owns it, what it offers, which services it calls and which of their versions it accepts. A CLI diffs contracts and computes the impact of a release on its consumers, a Kubernetes operator and an eBPF agent compare live network behaviour against what each contract declares, and a dashboard shows the fleet. Opt-in delivery (alpha) ships what the contract graph clears.",
+			Summary:      "Tells you which services a change breaks before it ships, and checks what is actually running. Each service has one YAML contract in the OCI registry the team already runs: who owns it, what it offers, which services it calls and which of their versions it accepts. A CLI diffs contracts and computes the impact of a release on its consumers, a Kubernetes operator and an eBPF agent compare live network behavior against what each contract declares, and a dashboard shows the fleet. Opt-in delivery (alpha) ships what the contract graph clears.",
 		},
 		{
 			Meta:         mk("volunteer", "volunteer-remake"),
