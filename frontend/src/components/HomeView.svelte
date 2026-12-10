@@ -1,9 +1,9 @@
 <script lang="ts">
   import DownloadButton from './DownloadButton.svelte';
   import ExternalLink from './ExternalLink.svelte';
-  import TimelineEntry from './TimelineEntry.svelte';
   import type { Resume } from '../lib/schema';
-  import { CONTACT, CTA, HERO_LEDE, PRINCIPLES } from '../lib/portfolio';
+  import { CONTACT, CTA, HERO_ART, HERO_LEDE, PRINCIPLES } from '../lib/portfolio';
+  import { blockLetters } from '../lib/blockletters';
   import {
     currentRole,
     experienceGroups,
@@ -26,8 +26,9 @@
   const upstream = $derived(upstreamContributions(resume));
   const groups = $derived(experienceGroups(resume));
   const certificates = $derived(resume.certificates ?? []);
-  // "CKA: Certified Kubernetes Administrator" → "CKA". Entries without an
-  // acronym prefix keep their full name.
+  const art = HERO_ART.map(blockLetters);
+  // "CKA: Certified Kubernetes Administrator" → "CKA". Entries without a
+  // short acronym prefix are left out of the one-line summary.
   const certShort = $derived(
     certificates.map((c) => (c.name ?? '').split(':')[0].trim()).filter((n) => n.length <= 6),
   );
@@ -47,65 +48,76 @@
   }
 </script>
 
-<!-- Hero: one sentence, one primary action (Hick's law), the terminal as an
-     optional detour rather than a third competing button. -->
+<!-- Hero: the name in block letters, one sentence, one primary action
+     (Hick's law). The terminal is offered as a prompt, not a third button. -->
 <section class="hero" aria-labelledby="hero-name">
-  <div class="hero-inner">
-    <h1 id="hero-name">{basics.name}</h1>
-    <p class="hero-role">
-      {title}{#if basics.location?.city}<span class="hero-place">{` in ${basics.location.city}`}</span>{/if}
-    </p>
-    <p class="hero-lede">{HERO_LEDE}</p>
-    <div class="actions">
-      <a class="btn btn-primary btn-lg" href={CTA.work.href}>{CTA.work.label}</a>
-      <DownloadButton label={CTA.resume.label} />
-    </div>
-
-    <dl class="hero-facts">
-      {#if now?.position}
-        <div>
-          <dt>Now</dt>
-          <dd>{now.position}, {now.name}</dd>
-        </div>
-      {/if}
-      {#if certShort.length > 0}
-        <div>
-          <dt>Certified</dt>
-          <dd>{certShort.join(', ')}</dd>
-        </div>
-      {/if}
-      <div>
-        <dt>Open source</dt>
-        <dd>{featured.length + systems.length} projects, {upstream.length} upstream</dd>
-      </div>
-    </dl>
+  <h1 id="hero-name" class="sr-only">{basics.name}</h1>
+  <div class="art" aria-hidden="true">
+    {#each art as word, i (i)}
+      <svg
+        viewBox="0 0 {word.width} {word.height}"
+        style:width="{word.width / 10}ch"
+        shape-rendering="crispEdges"
+      >
+        {#each word.rects as r, j (j)}<rect x={r.x} y={r.y} width={r.w} height={r.h} />{/each}
+      </svg>
+    {/each}
   </div>
 
-  <a class="hero-cmd" href={CTA.terminal.href}>
-    <code><span class="prompt" aria-hidden="true">$</span> {CTA.terminal.command}</code>
-    <span class="hero-cmd-text">
-      This résumé also runs as a kubectl-style CLI in WebAssembly. <u>{CTA.terminal.label}</u>
-    </span>
+  <p class="hero-role">
+    {title}{#if basics.location?.city}<span class="hero-place">{`, ${basics.location.city}`}</span
+      >{/if}
+  </p>
+  <p class="hero-lede">{HERO_LEDE}</p>
+
+  <div class="actions">
+    <a class="btn btn-primary" href={CTA.work.href}>{CTA.work.label}</a>
+    <DownloadButton label={CTA.resume.label} />
+  </div>
+
+  <dl class="leaders hero-facts">
+    {#if now?.position}
+      <div>
+        <dt>Now</dt>
+        <dd>{now.position}, {now.name}</dd>
+      </div>
+    {/if}
+    {#if certShort.length > 0}
+      <div>
+        <dt>Certified</dt>
+        <dd>{certShort.join(', ')}</dd>
+      </div>
+    {/if}
+    <div>
+      <dt>Open source</dt>
+      <dd>{featured.length + systems.length} projects, {upstream.length} upstream contributions</dd>
+    </div>
+  </dl>
+
+  <a class="prompt-link" href={CTA.terminal.href}>
+    <span class="prompt-line"
+      ><span aria-hidden="true">&gt;</span> {CTA.terminal.command}<span
+        class="cursor"
+        aria-hidden="true"
+      ></span></span
+    >
+    <span class="prompt-text">{CTA.terminal.label}: this résumé also runs as a kubectl-style CLI</span>
   </a>
 </section>
 
 <!-- Work --------------------------------------------------------------- -->
-<section id="work" class="band" tabindex="-1" aria-labelledby="work-h">
-  <header class="band-head">
-    <h2 id="work-h">Work</h2>
-    <p>
-      My day job is internal, so open source is the part you can read. I author and maintain all of these.
-    </p>
-  </header>
+<section id="work" class="band frame" tabindex="-1" aria-labelledby="work-h">
+  <h2 id="work-h" class="frame-title">Work</h2>
+  <p class="intro">
+    My day job is internal, so open source is the part you can read. I author and maintain all of
+    these.
+  </p>
 
   <div class="featured-list">
     {#each featured as { config, entry } (config.url)}
       {@const name = shortOrgName(entry.organization)}
-      <article class="featured" aria-labelledby="featured-h-{name}">
-        <div class="featured-head">
-          <h3 id="featured-h-{name}">{name}</h3>
-          <span class="since">Since {formatYear(entry.startDate)}</span>
-        </div>
+      <article class="featured frame dialog" aria-labelledby="featured-h-{name}">
+        <h3 id="featured-h-{name}" class="frame-title">{name}</h3>
         <p class="thesis">{config.thesis}</p>
         <p class="featured-system">{entry.summary}</p>
 
@@ -119,70 +131,80 @@
           <p>{config.approach}</p>
         </details>
 
-        <p class="featured-links tap-links">
-          <ExternalLink href={config.website} context="{name} project website">
+        <p class="featured-links">
+          <ExternalLink class="btn btn-primary" href={config.website} context="{name} project website">
             {config.websiteLabel}
           </ExternalLink>
           {#if entry.url}
-            <ExternalLink href={entry.url} context="{name} on GitHub">
+            <ExternalLink class="btn" href={entry.url} context="{name} on GitHub">
               View the GitHub repository
             </ExternalLink>
           {/if}
         </p>
+        <p class="since">Since {formatYear(entry.startDate)}</p>
       </article>
     {/each}
   </div>
 
+  <!-- Directory listings: name, year, description. Tables, because that is
+       what this content is, and rows are easy to scan down (chunking). -->
   {#if systems.length > 0}
     <h3 class="sub-h">More projects</h3>
-    <!-- The whole card is the link target (Fitts's law). -->
-    <ul class="cards">
-      {#each systems as system (system.url)}
-        <li class="card">
-          <h4>
-            {#if system.url}
-              <ExternalLink href={system.url}>{shortOrgName(system.organization)}</ExternalLink>
-            {:else}
-              {shortOrgName(system.organization)}
-            {/if}
-          </h4>
-          <p>{system.summary}</p>
-          <span class="card-meta">Since {formatYear(system.startDate)}</span>
-        </li>
-      {/each}
-    </ul>
+    <table class="listing">
+      <thead>
+        <tr><th scope="col">Name</th><th scope="col">Since</th><th scope="col">Description</th></tr>
+      </thead>
+      <tbody class="tap-links">
+        {#each systems as system (system.url)}
+          <tr>
+            <th scope="row">
+              {#if system.url}
+                <ExternalLink href={system.url}>{shortOrgName(system.organization)}</ExternalLink>
+              {:else}
+                {shortOrgName(system.organization)}
+              {/if}
+            </th>
+            <td class="year">{formatYear(system.startDate)}</td>
+            <td>{system.summary}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
   {/if}
 
   {#if upstream.length > 0}
     <h3 class="sub-h">Upstream contributions</h3>
-    <ul class="upstream tap-links">
-      {#each upstream as item (item.url)}
-        <li>
-          <span class="upstream-org">
-            {#if item.url}
-              <ExternalLink href={item.url}>{item.organization}</ExternalLink>
-            {:else}
-              {item.organization}
-            {/if}
-            <span class="upstream-year">{formatYear(item.startDate)}</span>
-          </span>
-          <span class="upstream-summary">{item.summary}</span>
-        </li>
-      {/each}
-    </ul>
+    <table class="listing">
+      <thead>
+        <tr><th scope="col">Project</th><th scope="col">Year</th><th scope="col">Change</th></tr>
+      </thead>
+      <tbody class="tap-links">
+        {#each upstream as item (item.url)}
+          <tr>
+            <th scope="row">
+              {#if item.url}
+                <ExternalLink href={item.url}>{item.organization}</ExternalLink>
+              {:else}
+                {item.organization}
+              {/if}
+            </th>
+            <td class="year">{formatYear(item.startDate)}</td>
+            <td class="upstream-summary">{item.summary}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
   {/if}
 </section>
 
-<!-- Experience --------------------------------------------------------- -->
+<!-- Experience: a tree, employer as the node and each role a branch. -->
 {#if groups.length > 0}
-  <section id="experience" class="band" tabindex="-1" aria-labelledby="experience-h">
-    <header class="band-head">
-      <h2 id="experience-h">Experience</h2>
-    </header>
-    <ol class="timeline">
+  <section id="experience" class="band frame" tabindex="-1" aria-labelledby="experience-h">
+    <h2 id="experience-h" class="frame-title">Experience</h2>
+    <ol class="tree">
       {#each groups as group, gi (group.name + gi)}
         <li class="company" class:current={!group.roles[0].endDate}>
-          <div class="company-head tap-links">
+          <div class="node tap-links">
             <h3>
               {#if group.url}
                 <ExternalLink href={group.url}>{group.name}</ExternalLink>
@@ -192,16 +214,14 @@
             </h3>
             <span class="dates">{span(group.startDate, group.roles[0].endDate)}</span>
           </div>
-          <ol class="roles">
+          <ol class="branches">
             {#each group.roles as r, ri (ri)}
-              <li class="role">
-                <div class="role-head">
+              <li>
+                <div class="node">
                   <h4>{r.position}</h4>
                   <span class="dates">{roleSpan(r.startDate, r.endDate)}</span>
                 </div>
-                {#if r.summary}
-                  <p class="role-summary">{r.summary}</p>
-                {/if}
+                {#if r.summary}<p>{r.summary}</p>{/if}
               </li>
             {/each}
           </ol>
@@ -213,48 +233,73 @@
 
 <!-- Education ---------------------------------------------------------- -->
 {#if (resume.education ?? []).length > 0 || certificates.length > 0}
-  <section id="education" class="band" tabindex="-1" aria-labelledby="education-h">
-    <header class="band-head">
-      <h2 id="education-h">Education</h2>
-    </header>
-    <div class="edu-grid">
-      <div class="entries">
-        {#each resume.education ?? [] as e, i (i)}
-          <TimelineEntry
-            title={e.studyType ? `${e.studyType}, ${e.area ?? ''}` : e.area}
-            subtitle={e.institution}
-            startDate={e.startDate}
-            endDate={e.endDate}
-            url={e.url}
-            summary={e.score}
-            highlights={e.courses}
-            highlightsLabel="Coursework"
-          />
-        {/each}
-      </div>
-
-      {#if certificates.length > 0}
-        <div>
-          <h3 class="sub-h sub-h-first">Certifications</h3>
-          <div class="entries">
-            {#each certificates as c, i (i)}
-              <TimelineEntry title={c.name} subtitle={c.issuer} startDate={c.date} url={c.url} point />
-            {/each}
+  <section id="education" class="band frame" tabindex="-1" aria-labelledby="education-h">
+    <h2 id="education-h" class="frame-title">Education</h2>
+    <ol class="tree">
+      {#each resume.education ?? [] as e, i (i)}
+        <li class="company">
+          <div class="node tap-links">
+            <h3>
+              {#if e.url}
+                <ExternalLink href={e.url}>{e.institution ?? ''}</ExternalLink>
+              {:else}
+                {e.institution}
+              {/if}
+            </h3>
           </div>
-        </div>
-      {/if}
-    </div>
+          <ol class="branches">
+            <li>
+              <div class="node">
+                <h4>{e.studyType ? `${e.studyType}, ${e.area ?? ''}` : e.area}</h4>
+                <span class="dates">{roleSpan(e.startDate, e.endDate)}</span>
+              </div>
+              {#if e.score}<p>{e.score}</p>{/if}
+              {#if (e.courses ?? []).length > 0}
+                <details class="why">
+                  <summary>Coursework ({e.courses?.length})</summary>
+                  <ul class="courses">
+                    {#each e.courses ?? [] as course (course)}<li>{course}</li>{/each}
+                  </ul>
+                </details>
+              {/if}
+            </li>
+          </ol>
+        </li>
+      {/each}
+    </ol>
+
+    {#if certificates.length > 0}
+      <h3 class="sub-h">Certifications</h3>
+      <table class="listing">
+        <thead>
+          <tr><th scope="col">Certificate</th><th scope="col">Date</th><th scope="col">Issuer</th></tr>
+        </thead>
+        <tbody class="tap-links">
+          {#each certificates as c, i (i)}
+            <tr>
+              <th scope="row">
+                {#if c.url}
+                  <ExternalLink href={c.url}>{c.name ?? ''}</ExternalLink>
+                {:else}
+                  {c.name}
+                {/if}
+              </th>
+              <td class="year">{formatMonthYear(c.date)}</td>
+              <td>{c.issuer}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    {/if}
   </section>
 {/if}
 
 <!-- About -------------------------------------------------------------- -->
-<section id="about" class="band" tabindex="-1" aria-labelledby="about-h">
-  <header class="band-head">
-    <h2 id="about-h">About</h2>
-    {#if basics.summary}<p>{basics.summary}</p>{/if}
-  </header>
+<section id="about" class="band frame" tabindex="-1" aria-labelledby="about-h">
+  <h2 id="about-h" class="frame-title">About</h2>
+  {#if basics.summary}<p class="intro">{basics.summary}</p>{/if}
 
-  <h3 class="sub-h sub-h-first">How I work</h3>
+  <h3 class="sub-h">How I work</h3>
   <ul class="principles">
     {#each PRINCIPLES as p (p.title)}
       <li>
@@ -266,169 +311,165 @@
 
   {#if resume.skills && resume.skills.length > 0}
     <h3 class="sub-h">Tools I reach for</h3>
-    <dl class="skills">
+    <dl class="leaders">
       {#each resume.skills as skill (skill.name)}
         <div>
           <dt>{skill.name}</dt>
-          <dd>
-            <ul class="chips">
-              {#each skill.keywords ?? [] as k (k)}<li>{k}</li>{/each}
-            </ul>
-          </dd>
+          <dd>{(skill.keywords ?? []).join(', ')}</dd>
         </div>
       {/each}
     </dl>
   {/if}
 
-  <div class="about-grid">
-    {#if (resume.languages ?? []).length > 0}
-      <div>
-        <h3 class="sub-h">Languages</h3>
-        <dl class="pairs">
-          {#each resume.languages ?? [] as lang (lang.language)}
-            <div>
-              <dt>{lang.language}</dt>
-              <dd>{lang.fluency ?? ''}</dd>
-            </div>
-          {/each}
-        </dl>
-      </div>
-    {/if}
+  {#if (resume.languages ?? []).length > 0}
+    <h3 class="sub-h">Languages</h3>
+    <dl class="leaders">
+      {#each resume.languages ?? [] as lang (lang.language)}
+        <div>
+          <dt>{lang.language}</dt>
+          <dd>{lang.fluency ?? ''}</dd>
+        </div>
+      {/each}
+    </dl>
+  {/if}
 
-    {#if (resume.interests ?? []).length > 0}
-      <div>
-        <h3 class="sub-h">Outside work</h3>
-        <dl class="pairs">
-          {#each resume.interests ?? [] as interest (interest.name)}
-            <div>
-              <dt>{interest.name}</dt>
-              <dd>{(interest.keywords ?? []).join(', ')}</dd>
-            </div>
-          {/each}
-        </dl>
-      </div>
-    {/if}
-  </div>
+  {#if (resume.interests ?? []).length > 0}
+    <h3 class="sub-h">Outside work</h3>
+    <dl class="leaders">
+      {#each resume.interests ?? [] as interest (interest.name)}
+        <div>
+          <dt>{interest.name}</dt>
+          <dd>{(interest.keywords ?? []).join(', ')}</dd>
+        </div>
+      {/each}
+    </dl>
+  {/if}
 </section>
 
 <!-- Contact: the page ends on a clear next step (peak-end rule). -->
-<section class="band contact" aria-labelledby="contact-h">
-  <h2 id="contact-h">{CONTACT.heading}</h2>
+<section class="contact frame dialog" aria-labelledby="contact-h">
+  <h2 id="contact-h" class="frame-title">{CONTACT.heading}</h2>
   <p>{CONTACT.body}</p>
   <div class="actions">
     {#if basics.email}
-      <a class="btn btn-primary btn-lg" href="mailto:{basics.email}">{CTA.contact.label}</a>
+      <a class="btn btn-primary" href="mailto:{basics.email}">{CTA.contact.label}</a>
     {/if}
     <DownloadButton label={CTA.resume.label} />
   </div>
 </section>
 
 <style>
-  /* Shared page column ------------------------------------------------ */
+  /* Page column ----------------------------------------------------------- */
   .hero,
-  .band {
-    /* width:100% is load-bearing: <main> is a column flex container, and a
-       cross-axis `margin: auto` cancels the default stretch, leaving each
-       band shrink-wrapped to its own content instead of the page width. */
-    width: 100%;
+  .band,
+  .contact {
+    /* An explicit width is load-bearing: <main> is a column flex container,
+       and a cross-axis `margin: auto` cancels the default stretch, leaving
+       each band shrink-wrapped to its own content instead of the column. */
+    width: calc(100% - 2 * var(--page-pad));
     max-width: var(--page-max);
-    margin: 0 auto;
-    padding-inline: var(--page-pad);
+    margin-inline: auto;
   }
 
-  /* Hero -------------------------------------------------------------- */
+  /* Hero ------------------------------------------------------------------ */
   .hero {
-    padding-block: clamp(3rem, 10vw, 7rem) clamp(2.5rem, 6vw, 4rem);
+    padding-block: clamp(2.5rem, 7vw, 4.5rem) 1rem;
   }
-  .hero h1 {
-    margin: 0;
-    font-size: clamp(3rem, 11vw, 7.5rem);
-    font-weight: 800;
-    font-variation-settings: 'opsz' 96;
-    line-height: 0.92;
-    letter-spacing: -0.045em;
+  .art {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    /* 58 columns at most; one column is 1ch of this font size. */
+    font-family: var(--font-mono);
+    font-size: clamp(6px, calc((100vw - 6ch) / 36), 1.25rem);
+    color: var(--color-accent);
+  }
+  .art svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    fill: currentColor;
   }
   .hero-role {
-    margin: 1rem 0 0;
+    margin: 1.5rem 0 0;
     font-family: var(--font-display);
-    font-size: clamp(1.25rem, 2.8vw, 1.75rem);
-    font-weight: 600;
-    color: var(--color-accent);
+    font-size: clamp(1.9rem, 4.5vw, 2.75rem);
+    line-height: 1.1;
   }
   .hero-place {
     color: var(--color-text-muted);
   }
   .hero-lede {
-    margin: 1.5rem 0 2rem;
-    max-width: 38ch;
-    font-size: clamp(1.15rem, 2.1vw, 1.45rem);
-    line-height: 1.45;
+    margin: 1rem 0 1.75rem;
+    max-width: 62ch;
+    font-size: clamp(1rem, 1.6vw, 1.1rem);
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-  .btn-lg {
-    min-height: 52px;
-    padding: 0 1.5rem;
-    font-size: 1.02rem;
+    gap: 0.75rem 1ch;
   }
 
-  .hero-facts {
+  /* BIOS-setup style key/value rows with dot leaders. */
+  .leaders {
+    margin: 0;
+    max-width: 96ch;
+  }
+  .leaders div {
     display: flex;
-    flex-wrap: wrap;
-    gap: 1rem 2.5rem;
-    margin: 3rem 0 0;
+    gap: 1ch;
+    padding: 0.15rem 0;
+  }
+  .leaders dt {
+    flex: none;
+    display: flex;
+    width: 32ch;
+    max-width: 45%;
+    overflow: hidden;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+  .leaders dt::after {
+    content: ' ........................................................................';
+    color: var(--color-text-muted);
+    overflow: hidden;
+  }
+  .leaders dd {
+    margin: 0;
+  }
+  .hero-facts {
+    margin-top: 2.25rem;
   }
   .hero-facts dt {
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-  }
-  .hero-facts dd {
-    margin: 0.1rem 0 0;
-    font-weight: 700;
+    width: 14ch;
   }
 
-  .hero-cmd {
-    display: flex;
+  .prompt-link {
+    display: inline-flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1.25rem;
-    margin-top: 2.5rem;
-    padding: 0.9rem 1.1rem;
-    border: 1px dashed var(--color-border-strong);
-    border-radius: var(--radius-md);
-    color: var(--color-text-muted);
-    text-decoration: none;
-    transition:
-      border-color var(--transition),
-      background var(--transition);
-  }
-  .hero-cmd:hover {
-    border-color: var(--color-accent);
-    background: var(--color-accent-soft);
-    text-decoration: none;
-  }
-  .hero-cmd code {
-    font-family: var(--font-mono);
-    font-size: 0.95rem;
+    align-items: baseline;
+    gap: 0.25rem 2ch;
+    margin-top: 2rem;
+    padding: 0.5rem 1ch;
     color: var(--color-text);
+    text-decoration: none;
   }
-  .prompt {
+  .prompt-line {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
     color: var(--color-accent);
   }
-  .hero-cmd-text {
-    font-size: 0.92rem;
-  }
-  .hero-cmd u {
-    color: var(--color-accent);
+  .prompt-text {
+    text-decoration: underline;
     text-underline-offset: 0.2em;
   }
+  .prompt-link:hover .prompt-line {
+    color: inherit;
+  }
 
-  /* Bands ------------------------------------------------------------- */
+  /* Framed bands ---------------------------------------------------------- */
   .band {
-    padding-block: clamp(3rem, 7vw, 5rem);
+    margin-top: 3.5rem;
   }
   /* Scroll targets are focused programmatically after in-page navigation so
      assistive tech follows along. They are not tab stops or controls, so they
@@ -437,86 +478,50 @@
   .band:focus-visible {
     outline: none;
   }
-  .band-head {
-    margin-bottom: 2rem;
-  }
-  .band-head h2,
-  .contact h2 {
-    margin: 0;
-    font-size: clamp(2rem, 5vw, 3rem);
-    font-weight: 800;
-  }
-  .band-head p {
-    margin: 0.75rem 0 0;
-    max-width: 66ch;
-    color: var(--color-text-muted);
-    font-size: 1.05rem;
+  .intro {
+    margin: 0 0 1.5rem;
+    max-width: 72ch;
   }
   .sub-h {
-    margin: 3.5rem 0 1.1rem;
-    font-size: 1.3rem;
-    font-weight: 600;
-  }
-  .sub-h-first {
-    margin-top: 0;
-  }
-  .entries {
     display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+    align-items: center;
+    gap: 1ch;
+    margin: 2.75rem 0 1rem;
+    font-size: 1.75rem;
+    color: var(--color-accent);
   }
-  .dates,
-  .since,
-  .card-meta,
-  .upstream-year {
-    font-size: 0.85rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-text-muted);
-    white-space: nowrap;
+  .sub-h::after {
+    content: '';
+    flex: 1;
+    border-top: 2px solid var(--color-border);
   }
 
-  /* Featured projects ------------------------------------------------- */
+  /* Featured projects: grey dialogs ---------------------------------------- */
   .featured-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
-    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 46ch), 1fr));
+    gap: 3rem 4ch;
+    margin: 2.5rem 2ch 1rem 0;
   }
   .featured {
     display: flex;
     flex-direction: column;
-    padding: clamp(1.4rem, 3vw, 2.1rem);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-bg-elevated);
-  }
-  .featured-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  .featured h3 {
-    margin: 0;
-    font-size: clamp(2rem, 4.5vw, 2.75rem);
-    font-weight: 800;
+    padding-top: 2.25rem;
   }
   .thesis {
-    margin: 0.75rem 0 1rem;
+    margin: 0 0 1rem;
     font-family: var(--font-display);
-    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
-    font-weight: 600;
-    line-height: 1.35;
+    font-size: 1.6rem;
+    line-height: 1.15;
   }
   .featured-system {
     margin: 0;
-    color: var(--color-text-muted);
   }
   .why {
-    margin-top: 1.25rem;
-    border-top: 1px solid var(--color-border);
+    margin-top: 1rem;
   }
   .why summary {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     min-height: var(--tap);
     font-weight: 700;
@@ -526,264 +531,241 @@
   .why summary::-webkit-details-marker {
     display: none;
   }
-  .why summary::after {
-    content: '';
-    width: 0.5em;
-    height: 0.5em;
-    margin-left: 0.6em;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: translateY(-0.15em) rotate(45deg);
-    transition: transform var(--transition);
+  .why summary::before {
+    content: '[+]';
+    margin-right: 1ch;
   }
-  .why[open] summary::after {
-    transform: translateY(0.1em) rotate(-135deg);
+  .why[open] summary::before {
+    content: '[-]';
   }
   .why summary:hover {
-    color: var(--color-accent);
+    background: var(--color-select);
+    color: var(--color-on-select);
   }
   .why h4 {
-    margin: 0.5rem 0 0.25rem;
-    font-size: 1rem;
+    margin: 0.75rem 0 0.25rem;
+    font-size: 1.4rem;
   }
   .why p {
-    margin: 0 0 0.75rem;
-    color: var(--color-text-muted);
+    margin: 0;
   }
   .featured-links {
     display: flex;
     flex-wrap: wrap;
-    /* Row gap clears the .tap-links hit boxes when these wrap on a phone. */
-    gap: 0.6rem 1.5rem;
+    gap: 0.75rem 1ch;
     margin: auto 0 0;
-    padding-top: 1.25rem;
-    font-weight: 700;
+    padding-top: 1.5rem;
+  }
+  .since {
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
   }
 
-  /* Project cards ----------------------------------------------------- */
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    gap: 1rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: 1.25rem 1.35rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-bg-elevated);
-    transition: border-color var(--transition);
-  }
-  .card:has(:global(a:hover)) {
-    border-color: var(--color-accent);
-  }
-  .card:has(:global(a:focus-visible)) {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-  }
-  .card h4 {
-    margin: 0;
-    font-size: 1.3rem;
-  }
-  /* Stretch the title link over the whole card. */
-  .card :global(a::after) {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-  }
-  .card :global(a:focus-visible) {
-    outline: none;
-  }
-  .card p {
-    margin: 0;
+  /* Directory listing ----------------------------------------------------- */
+  .listing {
+    width: 100%;
+    border-collapse: collapse;
     font-size: 0.95rem;
-    color: var(--color-text-muted);
   }
-  .card-meta {
-    margin-top: auto;
+  .listing thead th {
+    padding: 0.25rem 1ch;
+    border-bottom: var(--frame);
+    color: var(--color-accent);
+    font-weight: 400;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    text-align: left;
   }
-
-  /* Upstream ---------------------------------------------------------- */
-  .upstream {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-    gap: 1.25rem 2.5rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .listing th[scope='row'],
+  .listing td {
+    padding: 0.6rem 1ch;
+    vertical-align: top;
+    text-align: left;
   }
-  .upstream li {
-    padding-left: 1rem;
-    border-left: 2px solid var(--color-border);
-  }
-  .upstream-org {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
+  .listing th[scope='row'] {
+    width: 22ch;
     font-weight: 700;
   }
-  .upstream-summary {
-    display: block;
-    /* Clears the .tap-links hit-box overlay on the organisation link above. */
-    margin-top: 0.5rem;
-    font-size: 0.92rem;
-    color: var(--color-text-muted);
+  .listing td + td,
+  .listing th + td,
+  .listing thead th + th {
+    border-left: 2px solid var(--color-border);
+  }
+  .listing .year {
+    width: 10ch;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .listing tbody tr:hover {
+    background: var(--color-select);
+    color: var(--color-on-select);
+  }
+  .listing tbody tr:hover :global(a) {
+    color: inherit;
   }
 
-  /* Experience -------------------------------------------------------- */
-  .timeline {
+  /* Tree ------------------------------------------------------------------ */
+  .tree,
+  .branches,
+  .courses {
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  .company {
-    position: relative;
-    padding: 0 0 2.25rem 1.75rem;
-    border-left: 2px solid var(--color-border);
+  .company + .company {
+    margin-top: 2rem;
   }
-  .company:last-child {
-    padding-bottom: 0;
-  }
-  .company::before {
-    content: '';
-    position: absolute;
-    left: -7px;
-    top: 0.45rem;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--color-bg);
-    border: 2px solid var(--color-border-strong);
-  }
-  .company.current::before {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-  }
-  .company-head,
-  .role-head {
+  .node {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.25rem 1rem;
+    gap: 0.25rem 2ch;
   }
-  .company-head h3 {
+  .company h3 {
     margin: 0;
-    font-size: 1.5rem;
+    font-size: 1.9rem;
   }
-  .roles {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .company h3::before {
+    content: '■ ';
+    color: var(--color-text-muted);
   }
-  .role {
-    padding-top: 1rem;
+  .company.current h3::before {
+    color: var(--color-accent);
   }
-  .role-head h4 {
+  .dates {
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+  .branches {
+    margin-left: 0.55ch;
+  }
+  .branches > li {
+    position: relative;
+    padding: 0.75rem 0 0 4ch;
+  }
+  /* ├─ and └─ drawn with borders, so they line up at any font size. */
+  .branches > li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-left: 2px solid var(--color-border);
+  }
+  .branches > li:last-child::before {
+    bottom: auto;
+    height: 1.55rem;
+  }
+  .branches > li::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.55rem;
+    width: 3ch;
+    border-top: 2px solid var(--color-border);
+  }
+  .branches h4 {
     margin: 0;
     font-family: var(--font-body);
-    font-size: 1.05rem;
-    letter-spacing: 0;
+    font-size: 1rem;
+    font-weight: 700;
   }
-  .role-summary {
-    margin: 0.35rem 0 0;
-    max-width: 72ch;
+  .branches p {
+    margin: 0.25rem 0 0;
+    max-width: 78ch;
+    color: var(--color-text-muted);
+  }
+  .courses {
+    columns: 2 26ch;
+    gap: 4ch;
+  }
+  .courses li::before {
+    content: '- ';
     color: var(--color-text-muted);
   }
 
-  /* Education --------------------------------------------------------- */
-  .edu-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-    gap: 2.5rem;
-    align-items: start;
-  }
-
-  /* About ------------------------------------------------------------- */
+  /* About ----------------------------------------------------------------- */
   .principles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-    gap: 1.5rem 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30ch), 1fr));
+    gap: 1.5rem 4ch;
     list-style: none;
     margin: 0;
     padding: 0;
   }
   .principles h4 {
-    margin: 0 0 0.4rem;
-    font-size: 1.15rem;
+    margin: 0 0 0.35rem;
+    font-size: 1.5rem;
+  }
+  .principles h4::before {
+    content: '► ';
+    color: var(--color-accent);
   }
   .principles p {
     margin: 0;
     color: var(--color-text-muted);
   }
-  .skills {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-    gap: 1.25rem 2.5rem;
-    margin: 0;
-  }
-  .skills dt,
-  .pairs dt {
-    font-weight: 700;
-  }
-  .skills dd {
-    margin: 0.5rem 0 0;
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .chips li {
-    padding: 0.2rem 0.65rem;
-    border-radius: 999px;
-    background: var(--color-bg-subtle);
-    font-size: 0.88rem;
-  }
-  .about-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-    gap: 0 2.5rem;
-  }
-  .pairs {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-  }
-  .pairs div {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-    padding-bottom: 0.6rem;
-    border-bottom: 1px solid var(--color-border);
-  }
-  .pairs dd {
-    margin: 0;
-    color: var(--color-text-muted);
-  }
 
-  /* Contact ----------------------------------------------------------- */
+  /* Contact dialog -------------------------------------------------------- */
   .contact {
-    padding-block: clamp(3rem, 8vw, 6rem);
-    border-top: 1px solid var(--color-border);
+    max-width: 72ch;
+    margin-block: 5rem;
+    padding-top: 2.5rem;
+    text-align: center;
   }
   .contact p {
-    margin: 0.75rem 0 1.75rem;
-    max-width: 52ch;
-    font-size: 1.15rem;
-    color: var(--color-text-muted);
+    margin: 0 auto 1.75rem;
+    max-width: 56ch;
+  }
+  .contact .actions {
+    justify-content: center;
+  }
+
+  /* Phones ---------------------------------------------------------------- */
+  @media (max-width: 640px) {
+    .leaders div {
+      flex-direction: column;
+      gap: 0;
+    }
+    .leaders dt {
+      width: auto;
+      max-width: none;
+    }
+    .leaders dt::after {
+      content: none;
+    }
+    .featured-list {
+      margin-right: 1ch;
+    }
+    /* Listing rows stack: name and year on one line, description below. */
+    .listing thead {
+      display: none;
+    }
+    .listing,
+    .listing tbody {
+      display: block;
+    }
+    .listing tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      padding: 0.6rem 0;
+      border-bottom: 2px solid var(--color-border);
+    }
+    .listing th[scope='row'],
+    .listing td {
+      padding: 0 0.5ch;
+      width: auto;
+    }
+    .listing td + td,
+    .listing th + td {
+      border-left: 0;
+    }
+    .listing td:last-child {
+      grid-column: 1 / -1;
+      margin-top: 0.4rem;
+    }
   }
 </style>

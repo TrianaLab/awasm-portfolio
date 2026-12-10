@@ -1,56 +1,83 @@
+/* Text-mode UI. The palette is the 16-colour EGA set and the structure is
+   what 90s DOS tools drew with box characters: a menu bar, double-line
+   frames with the title cut into the border, hard black drop shadows and a
+   cyan selection bar. Nothing here is rounded, blurred or gradiented. */
 :root {
-  --font-display: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
-  --font-body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+  /* VT323 for chrome and headings (a DEC terminal face); Plex Mono for
+     anything longer than a line, where a bitmap face would tire the eye. */
+  --font-display: 'VT323', 'IBM Plex Mono', monospace;
+  --font-body: 'IBM Plex Mono', 'SF Mono', 'Consolas', monospace;
+  --font-mono: 'IBM Plex Mono', 'SF Mono', 'Consolas', monospace;
 
-  /* Dark theme (default). Indigo night with one warm accent: albero, the
-     ochre sand of Sevilla's parks. One accent only, so the primary action is
-     the thing that stands out (Von Restorff). */
-  --color-bg: #121620;
-  --color-bg-elevated: #1a1f2b;
-  --color-bg-subtle: #242a38;
-  --color-border: #2c3343;
-  --color-border-strong: #475066;
-  --color-text: #eceef2;
-  --color-text-muted: #a4abb8;
-  --color-accent: #e7b04a;
-  --color-accent-soft: rgba(231, 176, 74, 0.16);
-  /* Near-black on albero is 9.6:1; white would be 2:1. */
-  --color-on-accent: #121620;
-  --color-success: #5cc98a;
-  --color-danger: #ff7a6b;
+  /* Blue mode (default). */
+  --color-bg: #0000aa;
+  --color-bg-elevated: #0000aa;
+  --color-bg-subtle: #000080;
+  --color-border: #55ffff;
+  --color-border-strong: #ffffff;
+  --color-text: #ffffff;
+  /* 5.6:1 on the blue field. */
+  --color-text-muted: #aaaaaa;
+  --color-accent: #ffff55;
+  --color-accent-soft: rgba(85, 255, 255, 0.25);
+  --color-on-accent: #000000;
+  --color-success: #55ff55;
+  --color-danger: #ff5555;
 
-  --shadow-md: 0 4px 16px rgba(4, 6, 12, 0.35);
-  --shadow-lg: 0 18px 48px rgba(4, 6, 12, 0.55);
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
-  --transition: 180ms ease;
+  /* Text-mode roles. */
+  --color-select: #00aaaa;
+  --color-on-select: #000000;
+  --color-dialog: #aaaaaa;
+  --color-on-dialog: #000000;
+  --color-dialog-frame: #ffffff;
+  --color-dialog-accent: #0000aa;
+  --color-menubar: #aaaaaa;
+  --color-on-menubar: #000000;
+  --color-shadow: #000000;
+  --color-dither: #0000aa;
+  --color-dither-alt: #000080;
 
-  /* Layout rhythm shared by the page shell and every section. */
-  --page-max: 1120px;
-  --page-pad: clamp(1.1rem, 4vw, 2rem);
-  --header-h: 64px;
+  --shadow-md: 1ch 0.5em 0 var(--color-shadow);
+  --shadow-lg: 2ch 1em 0 var(--color-shadow);
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --transition: 0ms linear;
+
+  --page-max: 118ch;
+  --page-pad: clamp(1ch, 3vw, 3ch);
+  --header-h: 2.25rem;
   --tap: 44px;
+  --frame: 4px double var(--color-border);
 }
 
+/* Light mode: the same text-mode grammar printed on white. */
 :root[data-theme='light'] {
-  --color-bg: #f5f6f8;
+  --color-bg: #ffffff;
   --color-bg-elevated: #ffffff;
-  --color-bg-subtle: #eceef2;
-  --color-border: #dadee5;
-  --color-border-strong: #a9b0bc;
-  --color-text: #161a22;
-  /* 6.4:1 on white, 5.9:1 on the page background. */
-  --color-text-muted: #4f5766;
-  /* Deep albero: 5.6:1 on white, so it also works as link text. */
-  --color-accent: #8a5a00;
-  --color-accent-soft: rgba(138, 90, 0, 0.1);
+  --color-bg-subtle: #eeeeee;
+  --color-border: #0000aa;
+  --color-border-strong: #000000;
+  --color-text: #000000;
+  /* 7.5:1 on white. */
+  --color-text-muted: #555555;
+  --color-accent: #0000aa;
+  --color-accent-soft: rgba(0, 0, 170, 0.15);
   --color-on-accent: #ffffff;
-  --color-success: #1a7f37;
-  --color-danger: #c4291c;
-  --shadow-md: 0 4px 16px rgba(22, 26, 34, 0.07);
-  --shadow-lg: 0 18px 48px rgba(22, 26, 34, 0.14);
+  --color-success: #00aa00;
+  --color-danger: #aa0000;
+
+  --color-select: #0000aa;
+  --color-on-select: #ffffff;
+  --color-dialog: #aaaaaa;
+  --color-on-dialog: #000000;
+  --color-dialog-frame: #000000;
+  --color-dialog-accent: #0000aa;
+  --color-menubar: #0000aa;
+  --color-on-menubar: #ffffff;
+  --color-shadow: #555555;
+  --color-dither: #ffffff;
+  --color-dither-alt: #dddddd;
 }
 
 * {
@@ -66,13 +93,12 @@ body {
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.6;
-  transition: background var(--transition), color var(--transition);
 }
 
-/* Home and résumé scroll the document like any other page. The terminal is
-   the one view that owns the viewport: xterm + ResizeObserver inside a
-   growable container feed each other and expand the page indefinitely, so
-   that view — and only that view — pins html/body to the viewport. */
+/* Home scrolls the document like any other page. The terminal is the one
+   view that owns the viewport: xterm + ResizeObserver inside a growable
+   container feed each other and expand the page indefinitely, so that view —
+   and only that view — pins html/body to the viewport. */
 html[data-view='terminal'],
 html[data-view='terminal'] body {
   height: 100%;
@@ -91,18 +117,25 @@ html[data-view='terminal'] #app {
 
 html {
   scroll-behavior: smooth;
-  /* Anchored sections must clear the sticky header. */
-  scroll-padding-top: calc(var(--header-h) + 1rem);
+  /* Anchored sections must clear the sticky menu bar. */
+  scroll-padding-top: calc(var(--header-h) + 1.5rem);
+}
+
+::selection {
+  background: var(--color-select);
+  color: var(--color-on-select);
 }
 
 a {
   color: var(--color-accent);
-  text-decoration: none;
-  transition: color var(--transition);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  background: var(--color-select);
+  color: var(--color-on-select);
+  text-decoration: none;
 }
 
 button {
@@ -118,8 +151,8 @@ h2,
 h3,
 h4 {
   font-family: var(--font-display);
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  font-weight: 400;
+  line-height: 1.1;
   text-wrap: balance;
 }
 
@@ -127,11 +160,11 @@ p {
   text-wrap: pretty;
 }
 
-/* A single visible focus treatment for every interactive element. */
+/* A single visible focus treatment: the text-mode selection bar's colour as
+   a thick outline, so it reads on blue, white and grey alike. */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 3px solid var(--color-accent);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 /* `hidden` must win over component display rules so inactive views are
@@ -154,14 +187,10 @@ p {
 }
 
 /* Container for links that stand on their own rather than sitting inside a
-   sentence — project names, card URLs, footer links. Text alone gives them a
-   ~24px tall target; the overlay grows the hit box without pushing the layout
-   around.
-   The inset is bounded by the tightest gap to a neighbouring line (0.5rem):
-   an overlay that reaches past it paints over that text and swallows both its
-   clicks and its drag-selection. 24px already meets WCAG 2.5.8, so the extra
-   height is comfort, and it is not worth taking a click target from the text
-   next door to get it. */
+   sentence. Text alone gives them a ~24px tall target; the overlay grows the
+   hit box without pushing the layout around. The inset is bounded by the
+   tightest gap to a neighbouring line (0.5rem): reaching past it would paint
+   over that text and swallow its clicks and drag-selection. */
 .tap-links a {
   position: relative;
 }
@@ -176,40 +205,43 @@ p {
   left: 0.5rem;
   top: -100%;
   z-index: 100;
-  padding: 0.75rem 1rem;
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-sm);
-  color: var(--color-text);
-  font-weight: 600;
+  padding: 0.5rem 1ch;
+  background: var(--color-select);
+  color: var(--color-on-select);
+  font-weight: 700;
 }
 .skip-link:focus {
   top: 0.5rem;
 }
 
-/* Shared control shapes. Every tappable control clears 44×44 CSS px. */
+/* Buttons: flat colour blocks with a hard shadow that disappears when
+   pressed, the way text-mode buttons showed a click. Every one clears 44px. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 1ch;
   min-height: var(--tap);
-  padding: 0 1.1rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-elevated);
-  color: var(--color-text);
+  padding: 0 2ch;
+  border: 0;
+  background: var(--color-dialog);
+  color: var(--color-on-dialog);
+  font-family: var(--font-body);
   font-size: 0.95rem;
   font-weight: 700;
-  cursor: pointer;
   text-decoration: none;
-  transition: border-color var(--transition), background var(--transition), color var(--transition);
+  box-shadow: 1ch 0.4em 0 var(--color-shadow);
+  margin: 0 1ch 0.4em 0;
+  cursor: pointer;
 }
 .btn:hover {
-  border-color: var(--color-border-strong);
-  background: var(--color-bg-subtle);
+  background: var(--color-border-strong);
+  color: var(--color-bg);
   text-decoration: none;
-  opacity: 1;
+}
+.btn:active {
+  transform: translate(1ch, 0.4em);
+  box-shadow: none;
 }
 /* aria-disabled rather than disabled for work-in-progress controls: a
    disabled element loses focus to <body>, which strands a keyboard user
@@ -217,49 +249,110 @@ p {
 .btn:disabled,
 .btn[aria-disabled='true'] {
   cursor: progress;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 .btn-primary {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-select);
+  color: var(--color-on-select);
 }
 .btn-primary:hover {
-  background: color-mix(in srgb, var(--color-accent) 85%, #000);
-  border-color: color-mix(in srgb, var(--color-accent) 85%, #000);
+  background: var(--color-accent);
   color: var(--color-on-accent);
 }
 .btn-icon {
-  width: var(--tap);
   min-width: var(--tap);
-  padding: 0;
-  border-color: transparent;
+  padding: 0 1ch;
+  margin: 0;
+  box-shadow: none;
   background: transparent;
-  color: var(--color-text-muted);
+  color: inherit;
 }
 .btn-icon:hover {
-  background: var(--color-bg-subtle);
-  color: var(--color-text);
-  border-color: var(--color-border);
+  background: var(--color-select);
+  color: var(--color-on-select);
+}
+.btn-icon:active {
+  transform: none;
 }
 
 .mono {
   font-family: var(--font-mono);
 }
 
+/* Shared frame: double line, title cut into the top border. */
+.frame {
+  position: relative;
+  border: var(--frame);
+  padding: 1.75rem clamp(1ch, 2.5vw, 3ch) 1.5rem;
+}
+.frame-title {
+  position: absolute;
+  top: 0;
+  left: 2ch;
+  transform: translateY(-55%);
+  margin: 0;
+  padding: 0 1ch;
+  background: var(--frame-bg, var(--color-bg));
+  font-size: clamp(1.75rem, 4vw, 2.4rem);
+  color: var(--color-text);
+}
+
+/* Grey dialog box, the text-mode "window". */
+.dialog {
+  --frame-bg: var(--color-dialog);
+  background: var(--color-dialog);
+  color: var(--color-on-dialog);
+  border-color: var(--color-dialog-frame);
+  box-shadow: var(--shadow-lg);
+}
+.dialog .frame-title {
+  left: 50%;
+  transform: translate(-50%, -55%);
+  color: var(--color-on-dialog);
+  white-space: nowrap;
+}
+.dialog a {
+  color: var(--color-dialog-accent);
+}
+.dialog a:hover {
+  background: var(--color-dialog-accent);
+  color: var(--color-dialog);
+}
+.dialog .btn {
+  background: #ffffff;
+  color: #000000;
+}
+.dialog .btn-primary {
+  background: var(--color-select);
+  color: var(--color-on-select);
+}
+
+/* Blinking block cursor: the page's only ambient motion. */
+.cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.05em;
+  margin-left: 0.15em;
+  vertical-align: text-bottom;
+  background: currentColor;
+  animation: blink 1.06s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 14px;
+  height: 14px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--color-select);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border);
-  border-radius: 5px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-muted);
+  background: var(--color-bg);
+  border: 3px solid var(--color-select);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -273,5 +366,8 @@ p {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .cursor {
+    animation: none;
   }
 }

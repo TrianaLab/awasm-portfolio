@@ -9,70 +9,60 @@
   const basics = $derived(resume?.basics ?? {});
 </script>
 
-<footer class="site-footer">
+<footer class="statusbar">
   <div class="inner">
-    <div class="contact tap-links">
+    <ul class="contact tap-links">
       {#if basics.email}
-        <a href="mailto:{basics.email}">{basics.email}</a>
+        <li><a href="mailto:{basics.email}">{basics.email}</a></li>
       {/if}
-      <ul class="profiles">
-        {#each basics.profiles ?? [] as profile (profile.network)}
-          {#if profile.url}
-            <li><ExternalLink href={profile.url}>{profile.network}</ExternalLink></li>
-          {/if}
-        {/each}
-      </ul>
-    </div>
+      {#each basics.profiles ?? [] as profile (profile.network)}
+        {#if profile.url}
+          <li><ExternalLink href={profile.url}>{profile.network}</ExternalLink></li>
+        {/if}
+      {/each}
+    </ul>
 
-    <div class="meta">
-      <p class="colophon">
-        Go compiled to WebAssembly, Svelte and xterm.js. This page and the PDF both come from one
-        JSON Resume document, rendered at runtime.
-      </p>
-      <GitHubRepoCard repo={GITHUB_REPO} />
-    </div>
+    <p class="colophon">
+      Go compiled to WebAssembly, Svelte and xterm.js. This page and the PDF come from one JSON
+      Resume document.
+    </p>
+    <GitHubRepoCard repo={GITHUB_REPO} />
   </div>
 </footer>
 
 <style>
-  .site-footer {
+  .statusbar {
     margin-top: auto;
-    border-top: 1px solid var(--color-border);
-    background: var(--color-bg-elevated);
+    background: var(--color-select);
+    color: var(--color-on-select);
   }
   .inner {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem 3rem;
-    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 3ch;
     max-width: var(--page-max);
     margin: 0 auto;
-    padding: 2rem var(--page-pad);
+    padding: 0.75rem var(--page-pad);
+    font-size: 0.9rem;
+  }
+  .statusbar :global(a) {
+    color: inherit;
+  }
+  .statusbar :global(a:hover) {
+    background: var(--color-on-select);
+    color: var(--color-select);
   }
   .contact {
     display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    font-size: 0.9rem;
-  }
-  .profiles {
-    display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: 0.5rem 3ch;
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  .meta {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.9rem;
-    max-width: 46ch;
-  }
   .colophon {
+    flex: 1 1 36ch;
     margin: 0;
-    font-size: 0.8rem;
-    color: var(--color-text-muted);
   }
 </style>

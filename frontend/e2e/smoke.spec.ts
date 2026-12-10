@@ -739,6 +739,11 @@ test.describe('terminal', () => {
     // Width must shrink back from maximized → roughly the pre-maximize size.
     expect(Math.abs(after!.width - before!.width)).toBeLessThan(20);
     expect(Math.abs(after!.height - before!.height)).toBeLessThan(20);
+    // The pointer must still be on the title bar, not floating above it.
+    const bar = (await chrome.boundingBox())!;
+    const endY = startY + 60;
+    expect(endY, 'pointer stays on the title bar').toBeGreaterThanOrEqual(bar.y);
+    expect(endY, 'pointer stays on the title bar').toBeLessThanOrEqual(bar.y + bar.height);
   });
 
   test('phone viewport: terminal fills the desktop', async ({ page }) => {
@@ -792,8 +797,11 @@ test.describe('terminal', () => {
     await nav(page, 'Education').click();
     await expect(page.locator('body')).toContainText('Eduardo', { timeout: 10_000 });
 
-    // Mutate via the terminal: delete + recreate the resume.
+    // Mutate via the terminal: delete + recreate the resume. App moves focus
+    // to <main> one tick after a route change; wait for it before focusing
+    // the terminal, or that focus move steals the keystrokes.
     await nav(page, 'Terminal').click();
+    await expect(page.locator('#main')).toBeFocused();
     const helper = page.locator('.xterm-helper-textarea');
     await helper.focus();
     await page.keyboard.type('kubectl delete resume main-resume');

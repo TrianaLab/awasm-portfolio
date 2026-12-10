@@ -84,9 +84,7 @@
     <div class="dock" role="toolbar" aria-label="Minimized windows">
       {#each manager.windows.filter((w) => w.minimized) as win (win.id)}
         <button class="dock-item" onclick={() => manager.restore(win.id)} title={win.title}>
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-            <path d="M4 5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H4Zm2 4 3 3-3 3m4 0h6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          <span aria-hidden="true">■</span>
           <span>{win.title}</span>
         </button>
       {/each}
@@ -103,16 +101,15 @@
 </div>
 
 <style>
+  /* Dithered desktop, the 2×2 checker text-mode shells filled the screen
+     with. */
   .desktop {
     position: relative;
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    background:
-      radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--color-accent) 6%, transparent), transparent 50%),
-      radial-gradient(circle at 80% 70%, color-mix(in srgb, var(--color-success) 4%, transparent), transparent 50%),
-      var(--color-bg);
-    background-attachment: local;
+    background: repeating-conic-gradient(var(--color-dither) 0 25%, var(--color-dither-alt) 0 50%) 0 0 / 4px
+      4px;
   }
 
   .empty {
@@ -123,66 +120,58 @@
     align-items: center;
     justify-content: center;
     gap: 1rem;
-    color: var(--color-text-muted);
-    font-family: var(--font-mono);
+  }
+  .empty p {
+    margin: 0;
+    padding: 0.25rem 2ch;
+    background: var(--color-dialog);
+    color: var(--color-on-dialog);
   }
   .action {
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-bg-elevated);
-    color: var(--color-text);
-    cursor: pointer;
+    min-height: var(--tap);
+    padding: 0 2ch;
+    background: var(--color-select);
+    color: var(--color-on-select);
+    font-weight: 700;
+    box-shadow: 1ch 0.4em 0 var(--color-shadow);
   }
-  .action:hover {
-    border-color: var(--color-accent);
+  .action:active {
+    transform: translate(1ch, 0.4em);
+    box-shadow: none;
   }
 
+  /* Minimized windows sit in a task bar along the bottom edge. */
   .dock {
     position: absolute;
-    left: 50%;
-    bottom: 1rem;
-    transform: translateX(-50%);
+    left: 0;
+    right: 0;
+    bottom: 0;
     display: flex;
-    gap: 0.4rem;
-    padding: 0.4rem;
-    background: color-mix(in srgb, var(--color-bg-elevated) 90%, transparent);
-    backdrop-filter: blur(8px);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-md);
+    gap: 1ch;
+    padding: 0 1ch;
+    background: var(--color-dialog);
+    color: var(--color-on-dialog);
     z-index: 1000;
   }
   .dock-item {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.4rem 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-bg-subtle);
-    color: var(--color-text);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    cursor: pointer;
-    transition: border-color var(--transition);
+    gap: 1ch;
+    min-height: var(--tap);
+    padding: 0 1ch;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: inherit;
   }
   .dock-item:hover {
-    border-color: var(--color-accent);
+    background: var(--color-select);
+    color: var(--color-on-select);
   }
 
   .snap-preview {
     position: absolute;
     pointer-events: none;
-    background: color-mix(in srgb, var(--color-accent) 18%, transparent);
-    border: 2px solid var(--color-accent);
-    border-radius: var(--radius-md);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 30%, transparent);
-    transition:
-      left 100ms ease,
-      top 100ms ease,
-      width 100ms ease,
-      height 100ms ease;
+    border: 4px double var(--color-border-strong);
     z-index: 5;
   }
 </style>

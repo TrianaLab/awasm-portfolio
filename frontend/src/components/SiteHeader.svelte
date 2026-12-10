@@ -37,11 +37,8 @@
   }}
 />
 
-<header class="topbar">
-  <a class="brand" href="#/" onclick={closeMenu}>
-    <span class="brand-mark" aria-hidden="true">~/</span>
-    <span class="brand-name">{DOMAIN}</span>
-  </a>
+<header class="menubar">
+  <a class="brand" href="#/" onclick={closeMenu}>{DOMAIN}</a>
 
   <!-- One list at every viewport. Below 780px it collapses behind a text
        "Menu" button rather than an ambiguous glyph. -->
@@ -66,7 +63,7 @@
     <ThemeToggle {theme} />
     <button
       type="button"
-      class="btn menu-toggle"
+      class="btn btn-icon menu-toggle"
       aria-expanded={menuOpen}
       aria-controls="primary-nav"
       bind:this={toggleEl}
@@ -78,38 +75,34 @@
 </header>
 
 <style>
-  .topbar {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    min-height: var(--header-h);
-    padding: 0 var(--page-pad);
-    border-bottom: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-bg) 88%, transparent);
-    backdrop-filter: blur(10px);
+  .menubar {
     position: sticky;
     top: 0;
     z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+    min-height: var(--tap);
+    padding: 0 var(--page-pad);
+    background: var(--color-menubar);
+    color: var(--color-on-menubar);
+    font-size: 0.95rem;
   }
 
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
     min-height: var(--tap);
-    font-family: var(--font-mono);
-    font-weight: 600;
-    font-size: 0.95rem;
-    color: var(--color-text);
+    padding: 0 1ch;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: inherit;
     text-decoration: none;
     white-space: nowrap;
   }
-  .brand:hover {
-    opacity: 1;
-    text-decoration: none;
-  }
-  .brand-mark {
-    color: var(--color-accent);
+  .brand::before {
+    content: '≡';
+    margin-right: 1ch;
   }
 
   .nav {
@@ -118,7 +111,6 @@
   .nav ul {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -127,55 +119,47 @@
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
-    padding: 0 0.7rem;
-    border-radius: var(--radius-sm);
-    color: var(--color-text-muted);
-    font-size: 0.95rem;
-    font-weight: 700;
-    text-decoration: none;
-  }
-  .nav a:hover {
-    color: var(--color-text);
-    background: var(--color-bg-subtle);
-    opacity: 1;
+    padding: 0 1ch;
+    color: inherit;
     text-decoration: none;
   }
   .nav a[aria-current='page'] {
-    color: var(--color-text);
-    box-shadow: inset 0 -2px 0 var(--color-accent);
-    border-radius: 0;
+    background: var(--color-select);
+    color: var(--color-on-select);
+  }
+  .menubar :global(a:hover),
+  .menubar :global(.btn-icon:hover) {
+    background: var(--color-select);
+    color: var(--color-on-select);
   }
 
   .tools {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
     margin-left: auto;
   }
 
   .menu-toggle {
     display: none;
-    padding: 0 0.9rem;
-    font-size: 0.85rem;
   }
 
   @media (max-width: 780px) {
-    .topbar {
+    .menubar {
       flex-wrap: wrap;
-      gap: 0.5rem;
-      padding: 0.5rem 1rem;
+      gap: 0;
+      padding: 0 0.5ch;
     }
     .menu-toggle {
       display: inline-flex;
     }
-    /* Collapsed: the whole list leaves the layout and the a11y tree. */
+    /* Collapsed: the whole list leaves the layout and the a11y tree. Open,
+       it drops down as a framed menu, the way text-mode menus did. */
     .nav {
       display: none;
       order: 3;
       flex-basis: 100%;
-      margin: 0 0 0.25rem;
-      border-top: 1px solid var(--color-border);
-      padding-top: 0.4rem;
+      margin: 0 0 0.5rem;
+      border: 4px double var(--color-on-menubar);
     }
     .nav.open {
       display: block;
@@ -183,16 +167,11 @@
     .nav ul {
       flex-direction: column;
       align-items: stretch;
-      gap: 0.15rem;
     }
     .nav a {
-      font-size: 1rem;
-      padding: 0 0.75rem;
-    }
-    .nav a[aria-current='page'] {
-      box-shadow: none;
-      background: var(--color-accent-soft);
-      color: var(--color-accent);
+      display: flex;
+      padding: 0 2ch;
+      font-size: 1.05rem;
     }
   }
 </style>

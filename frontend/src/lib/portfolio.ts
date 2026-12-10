@@ -51,10 +51,29 @@ export const CTA = {
 export const HERO_LEDE =
   'I build platform tooling in the open: contracts that say what a change breaks before it ships, telemetry an agent can read directly, and test results you only pay for once.';
 
+/**
+ * Decorative block lettering of the name for the hero (ANSI Shadow style).
+ * aria-hidden in the markup: the real <h1> text comes from `basics.name`.
+ */
+export const HERO_ART: string[] = [
+  `███████╗██████╗ ██╗   ██╗ █████╗ ██████╗ ██████╗  ██████╗
+██╔════╝██╔══██╗██║   ██║██╔══██╗██╔══██╗██╔══██╗██╔═══██╗
+█████╗  ██║  ██║██║   ██║███████║██████╔╝██║  ██║██║   ██║
+██╔══╝  ██║  ██║██║   ██║██╔══██║██╔══██╗██║  ██║██║   ██║
+███████╗██████╔╝╚██████╔╝██║  ██║██║  ██║██████╔╝╚██████╔╝
+╚══════╝╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═════╝  ╚═════╝`,
+  `██████╗ ██╗ █████╗ ███████╗
+██╔══██╗██║██╔══██╗╚══███╔╝
+██║  ██║██║███████║  ███╔╝
+██║  ██║██║██╔══██║ ███╔╝
+██████╔╝██║██║  ██║███████╗
+╚═════╝ ╚═╝╚═╝  ╚═╝╚══════╝`,
+];
+
 /** Closing section copy (peak-end rule: the page ends on a clear next step). */
 export const CONTACT = {
-  heading: 'Working on something similar?',
-  body: 'I am happy to talk about platform engineering, contract-driven delivery or any of these projects.',
+  heading: 'Contact',
+  body: 'Working on something similar? I am happy to talk about platform engineering, contract-driven delivery or any of these projects.',
 } as const;
 
 export type FeaturedConfig = {
@@ -80,7 +99,7 @@ export const FEATURED: FeaturedConfig[] = [
     website: 'https://miradb.dev',
     websiteLabel: 'Visit the Mira website',
     thesis:
-      'Short-term memory for autonomous systems: telemetry an agent can read and reason over directly, not a dashboard built for a human to squint at.',
+      'Short-term memory for autonomous systems: when an agent is handed a live incident, it reads the telemetry itself and reasons over it directly.',
     problem:
       'Every telemetry backend I have run converts OTLP into something else on the way in: rows in a column store, Parquet files, a time series index. Each conversion is a place fidelity can go missing, and most of them want a cluster and a database alongside before you get to ask the first question.',
     approach:
