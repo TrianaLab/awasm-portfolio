@@ -11,9 +11,8 @@
   let fit: FitAddon;
   let resizeObserver: ResizeObserver | null = null;
 
-  // DOS-style prompt. Bright yellow and white: CGA blue would be unreadable
-  // on the black screen.
-  const PROMPT = '\x1b[93mC:\\EDUDIAZ\x1b[0m\x1b[97m>\x1b[0m ';
+  // Debian/Ubuntu default bash prompt: green user@host, blue path.
+  const PROMPT = '\x1b[1;92meduardo@edudiaz\x1b[0m:\x1b[1;94m~\x1b[0m$ ';
   // Color codes used in WELCOME (kept short for readability):
   //   \x1b[36m cyan (logo)   \x1b[33m yellow (callout)
   //   \x1b[90m grey (hint)   \x1b[0m  reset
@@ -39,31 +38,31 @@
   // fixed cell grid and VT323's glyph widths break it ("staf f").
   const FONT = 'IBM Plex Mono';
   const FALLBACK_FONT = 'SF Mono, Consolas, monospace';
-  // The 16-colour CGA palette, black screen. The same in both site themes:
-  // it is a DOS prompt either way.
-  const CGA = {
-    background: '#000000',
-    foreground: '#aaaaaa',
-    cursor: '#aaaaaa',
-    cursorAccent: '#000000',
-    selectionBackground: '#00aaaa',
-    selectionForeground: '#000000',
-    black: '#000000',
-    red: '#aa0000',
-    green: '#00aa00',
-    yellow: '#aa5500',
-    blue: '#5555ff',
-    magenta: '#aa00aa',
-    cyan: '#00aaaa',
-    white: '#aaaaaa',
-    brightBlack: '#555555',
-    brightRed: '#ff5555',
-    brightGreen: '#55ff55',
-    brightYellow: '#ffff55',
-    brightBlue: '#5555ff',
-    brightMagenta: '#ff55ff',
-    brightCyan: '#55ffff',
-    brightWhite: '#ffffff',
+  // Tango, the GNOME Terminal palette the rest of the site is drawn from.
+  // Dark in both site themes: it is a terminal either way.
+  const TANGO = {
+    background: '#232729',
+    foreground: '#ebdbb2',
+    cursor: '#ebdbb2',
+    cursorAccent: '#232729',
+    selectionBackground: '#8ae234',
+    selectionForeground: '#232729',
+    black: '#2e3436',
+    red: '#cc0000',
+    green: '#4e9a06',
+    yellow: '#c4a000',
+    blue: '#729fcf',
+    magenta: '#75507b',
+    cyan: '#06989a',
+    white: '#d3d7cf',
+    brightBlack: '#555753',
+    brightRed: '#ef2929',
+    brightGreen: '#8ae234',
+    brightYellow: '#fce94f',
+    brightBlue: '#729fcf',
+    brightMagenta: '#ad7fa8',
+    brightCyan: '#34e2e2',
+    brightWhite: '#eeeeec',
   };
 
   let input = '';
@@ -368,9 +367,9 @@
       fontFamily: `${FONT}, ${FALLBACK_FONT}`,
       fontSize: 14,
       cursorBlink: true,
-      cursorStyle: 'underline',
+      cursorStyle: 'block',
       convertEol: true,
-      theme: CGA,
+      theme: TANGO,
     });
     fit = new FitAddon();
     term.loadAddon(fit);
@@ -434,7 +433,7 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    background: #000000;
+    background: var(--term-bg);
     overflow: hidden;
   }
 
@@ -466,5 +465,9 @@
 
   .terminal :global(.xterm) {
     height: 100%;
+  }
+  /* xterm 6 leaves its viewport black below the last row of cells. */
+  .terminal :global(.xterm-viewport) {
+    background-color: var(--term-bg) !important;
   }
 </style>

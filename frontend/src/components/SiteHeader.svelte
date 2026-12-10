@@ -37,21 +37,23 @@
   }}
 />
 
-<header class="menubar">
+<!-- Workspace bar: each section is a numbered workspace, as in i3 or sway.
+     The number is decoration (aria-hidden), so link names stay "Work" etc. -->
+<header class="bar">
   <a class="brand" href="#/" onclick={closeMenu}>{DOMAIN}</a>
 
   <!-- One list at every viewport. Below 780px it collapses behind a text
        "Menu" button rather than an ambiguous glyph. -->
   <nav class="nav" class:open={menuOpen} id="primary-nav" aria-label="Primary">
     <ul>
-      {#each NAV as item (item.href)}
+      {#each NAV as item, i (item.href)}
         <li>
           <a
             href={item.href}
             aria-current={isCurrent(item.href) ? 'page' : undefined}
             onclick={closeMenu}
           >
-            {item.label}
+            <span class="num" aria-hidden="true">{i + 1}</span>{item.label}
           </a>
         </li>
       {/each}
@@ -75,7 +77,7 @@
 </header>
 
 <style>
-  .menubar {
+  .bar {
     position: sticky;
     top: 0;
     z-index: 20;
@@ -83,26 +85,21 @@
     align-items: center;
     gap: 1ch;
     min-height: var(--tap);
-    padding: 0 var(--page-pad);
-    background: var(--color-menubar);
-    color: var(--color-on-menubar);
-    font-size: 0.95rem;
+    padding: 0 var(--gap);
+    background: var(--color-bar);
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
   }
 
   .brand {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
-    padding: 0 1ch;
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    color: inherit;
+    padding-right: 1ch;
+    color: var(--color-primary-ink);
+    font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
-  }
-  .brand::before {
-    content: '≡';
-    margin-right: 1ch;
   }
 
   .nav {
@@ -118,19 +115,24 @@
   .nav a {
     display: inline-flex;
     align-items: center;
+    gap: 0.5ch;
     min-height: var(--tap);
-    padding: 0 1ch;
+    padding: 0 1.25ch;
     color: inherit;
     text-decoration: none;
+    text-transform: lowercase;
+  }
+  .num::after {
+    content: ':';
+  }
+  .nav a:hover {
+    background: var(--color-bg-subtle);
+    color: var(--color-text);
   }
   .nav a[aria-current='page'] {
-    background: var(--color-select);
-    color: var(--color-on-select);
-  }
-  .menubar :global(a:hover),
-  .menubar :global(.btn-icon:hover) {
-    background: var(--color-select);
-    color: var(--color-on-select);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 700;
   }
 
   .tools {
@@ -144,7 +146,7 @@
   }
 
   @media (max-width: 780px) {
-    .menubar {
+    .bar {
       flex-wrap: wrap;
       gap: 0;
       padding: 0 0.5ch;
@@ -153,13 +155,13 @@
       display: inline-flex;
     }
     /* Collapsed: the whole list leaves the layout and the a11y tree. Open,
-       it drops down as a framed menu, the way text-mode menus did. */
+       it drops down as a full-width list of workspaces. */
     .nav {
       display: none;
       order: 3;
       flex-basis: 100%;
       margin: 0 0 0.5rem;
-      border: 4px double var(--color-on-menubar);
+      border-top: 2px solid var(--color-border);
     }
     .nav.open {
       display: block;

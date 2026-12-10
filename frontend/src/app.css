@@ -1,83 +1,75 @@
-/* Text-mode UI. The palette is the 16-colour EGA set and the structure is
-   what 90s DOS tools drew with box characters: a menu bar, double-line
-   frames with the title cut into the border, hard black drop shadows and a
-   cyan selection bar. Nothing here is rounded, blurred or gradiented. */
+/* A Linux desktop, circa a tiling window manager: a workspace bar along the
+   top, every section a tiled window with a title bar, neofetch as the hero.
+   Palette: Tango's slate and green with Gruvbox's warm cream for text. */
 :root {
-  /* VT323 for chrome and headings (a DEC terminal face); Plex Mono for
+  /* VT323 for titles and the bar (a DEC terminal face); Plex Mono for
      anything longer than a line, where a bitmap face would tire the eye. */
   --font-display: 'VT323', 'IBM Plex Mono', monospace;
   --font-body: 'IBM Plex Mono', 'SF Mono', 'Consolas', monospace;
   --font-mono: 'IBM Plex Mono', 'SF Mono', 'Consolas', monospace;
 
-  /* Blue mode (default). */
-  --color-bg: #0000aa;
-  --color-bg-elevated: #0000aa;
-  --color-bg-subtle: #000080;
-  --color-border: #55ffff;
-  --color-border-strong: #ffffff;
-  --color-text: #ffffff;
-  /* 5.6:1 on the blue field. */
-  --color-text-muted: #aaaaaa;
-  --color-accent: #ffff55;
-  --color-accent-soft: rgba(85, 255, 255, 0.25);
-  --color-on-accent: #000000;
-  --color-success: #55ff55;
-  --color-danger: #ff5555;
+  /* Dark (default). */
+  --color-bg: #2e3436;
+  --color-bg-elevated: #2e3436;
+  --color-bg-subtle: #3a4144;
+  --color-bar: #232729;
+  --color-border: #4e5658;
+  --color-border-strong: #636b6e;
+  --color-text: #ebdbb2;
+  /* 6.1:1 on the slate. */
+  --color-text-muted: #b6b09f;
+  /* Labels and titles: Tango yellow. */
+  --color-accent: #fce94f;
+  --color-link: #729fcf;
+  /* Action and focus: Tango green, with dark text on it (8.9:1). */
+  --color-primary: #8ae234;
+  --color-on-primary: #232729;
+  /* Green used as text rather than as a fill. */
+  --color-primary-ink: #8ae234;
+  --color-accent-soft: rgba(138, 226, 52, 0.18);
+  --color-on-accent: #232729;
+  --color-success: #8ae234;
+  --color-danger: #ef2929;
 
-  /* Text-mode roles. */
-  --color-select: #00aaaa;
-  --color-on-select: #000000;
-  --color-dialog: #aaaaaa;
-  --color-on-dialog: #000000;
-  --color-dialog-frame: #ffffff;
-  --color-dialog-accent: #0000aa;
-  --color-menubar: #aaaaaa;
-  --color-on-menubar: #000000;
-  --color-shadow: #000000;
-  --color-dither: #0000aa;
-  --color-dither-alt: #000080;
-
-  --shadow-md: 1ch 0.5em 0 var(--color-shadow);
-  --shadow-lg: 2ch 1em 0 var(--color-shadow);
+  --shadow-md: none;
+  --shadow-lg: none;
   --radius-sm: 0;
   --radius-md: 0;
   --radius-lg: 0;
-  --transition: 0ms linear;
+  --transition: 120ms ease;
 
-  --page-max: 118ch;
-  --page-pad: clamp(1ch, 3vw, 3ch);
-  --header-h: 2.25rem;
+  /* The terminal stays dark in both themes. */
+  --term-bg: #232729;
+
+  --page-max: 1200px;
+  --gap: 10px;
+  --page-pad: var(--gap);
+  --header-h: 2.75rem;
   --tap: 44px;
-  --frame: 4px double var(--color-border);
 }
 
-/* Light mode: the same text-mode grammar printed on white. */
+/* Light: Tango's light greys with ink text. */
 :root[data-theme='light'] {
-  --color-bg: #ffffff;
-  --color-bg-elevated: #ffffff;
-  --color-bg-subtle: #eeeeee;
-  --color-border: #0000aa;
-  --color-border-strong: #000000;
-  --color-text: #000000;
-  /* 7.5:1 on white. */
-  --color-text-muted: #555555;
-  --color-accent: #0000aa;
-  --color-accent-soft: rgba(0, 0, 170, 0.15);
+  --color-bg: #eeeeec;
+  --color-bg-elevated: #f7f7f5;
+  --color-bg-subtle: #d3d7cf;
+  --color-bar: #d3d7cf;
+  --color-border: #babdb6;
+  --color-border-strong: #888a85;
+  --color-text: #2e3436;
+  /* 6.6:1 on the window background. */
+  --color-text-muted: #555753;
+  /* Yellow fails on light grey, so labels take the deep Tango blue. */
+  --color-accent: #204a87;
+  --color-link: #204a87;
+  --color-primary: #8ae234;
+  --color-on-primary: #232729;
+  /* Bright green is 1.3:1 on light grey; as text it darkens (5:1 on the bar). */
+  --color-primary-ink: #2f6303;
+  --color-accent-soft: rgba(78, 154, 6, 0.15);
   --color-on-accent: #ffffff;
-  --color-success: #00aa00;
-  --color-danger: #aa0000;
-
-  --color-select: #0000aa;
-  --color-on-select: #ffffff;
-  --color-dialog: #aaaaaa;
-  --color-on-dialog: #000000;
-  --color-dialog-frame: #000000;
-  --color-dialog-accent: #0000aa;
-  --color-menubar: #0000aa;
-  --color-on-menubar: #ffffff;
-  --color-shadow: #555555;
-  --color-dither: #ffffff;
-  --color-dither-alt: #dddddd;
+  --color-success: #4e9a06;
+  --color-danger: #a40000;
 }
 
 * {
@@ -117,25 +109,24 @@ html[data-view='terminal'] #app {
 
 html {
   scroll-behavior: smooth;
-  /* Anchored sections must clear the sticky menu bar. */
-  scroll-padding-top: calc(var(--header-h) + 1.5rem);
+  /* Anchored sections must clear the sticky workspace bar. */
+  scroll-padding-top: calc(var(--header-h) + var(--gap));
 }
 
 ::selection {
-  background: var(--color-select);
-  color: var(--color-on-select);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 a {
-  color: var(--color-accent);
+  color: var(--color-link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 a:hover {
-  background: var(--color-select);
-  color: var(--color-on-select);
-  text-decoration: none;
+  color: var(--color-text);
+  text-decoration-thickness: 2px;
 }
 
 button {
@@ -160,10 +151,8 @@ p {
   text-wrap: pretty;
 }
 
-/* A single visible focus treatment: the text-mode selection bar's colour as
-   a thick outline, so it reads on blue, white and grey alike. */
 :focus-visible {
-  outline: 3px solid var(--color-accent);
+  outline: 3px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -206,16 +195,15 @@ p {
   top: -100%;
   z-index: 100;
   padding: 0.5rem 1ch;
-  background: var(--color-select);
-  color: var(--color-on-select);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   font-weight: 700;
 }
 .skip-link:focus {
   top: 0.5rem;
 }
 
-/* Buttons: flat colour blocks with a hard shadow that disappears when
-   pressed, the way text-mode buttons showed a click. Every one clears 44px. */
+/* Buttons: flat blocks. Every one clears 44px. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -224,24 +212,19 @@ p {
   min-height: var(--tap);
   padding: 0 2ch;
   border: 0;
-  background: var(--color-dialog);
-  color: var(--color-on-dialog);
+  background: var(--color-bg-subtle);
+  color: var(--color-text);
   font-family: var(--font-body);
   font-size: 0.95rem;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 1ch 0.4em 0 var(--color-shadow);
-  margin: 0 1ch 0.4em 0;
   cursor: pointer;
+  transition: background var(--transition), color var(--transition);
 }
 .btn:hover {
   background: var(--color-border-strong);
-  color: var(--color-bg);
+  color: var(--color-text);
   text-decoration: none;
-}
-.btn:active {
-  transform: translate(1ch, 0.4em);
-  box-shadow: none;
 }
 /* aria-disabled rather than disabled for work-in-progress controls: a
    disabled element loses focus to <body>, which strands a keyboard user
@@ -252,86 +235,65 @@ p {
   opacity: 0.7;
 }
 .btn-primary {
-  background: var(--color-select);
-  color: var(--color-on-select);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 .btn-primary:hover {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: color-mix(in srgb, var(--color-primary) 80%, #ffffff);
+  color: var(--color-on-primary);
 }
 .btn-icon {
   min-width: var(--tap);
   padding: 0 1ch;
-  margin: 0;
-  box-shadow: none;
   background: transparent;
   color: inherit;
 }
 .btn-icon:hover {
-  background: var(--color-select);
-  color: var(--color-on-select);
-}
-.btn-icon:active {
-  transform: none;
+  background: var(--color-bg-subtle);
+  color: inherit;
 }
 
 .mono {
   font-family: var(--font-mono);
 }
 
-/* Shared frame: double line, title cut into the top border. */
-.frame {
-  position: relative;
-  border: var(--frame);
-  padding: 1.75rem clamp(1ch, 2.5vw, 3ch) 1.5rem;
+/* Tiled window: a title bar and a body. The title bar turns green while the
+   pointer or focus is inside, the way a tiling WM marks the focused window. */
+.win {
+  border: 2px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  transition: border-color var(--transition);
 }
-.frame-title {
-  position: absolute;
-  top: 0;
-  left: 2ch;
-  transform: translateY(-55%);
+.win-title {
   margin: 0;
-  padding: 0 1ch;
-  background: var(--frame-bg, var(--color-bg));
-  font-size: clamp(1.75rem, 4vw, 2.4rem);
-  color: var(--color-text);
+  padding: 0.1rem 1ch;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  transition: background var(--transition), color var(--transition);
 }
-
-/* Grey dialog box, the text-mode "window". */
-.dialog {
-  --frame-bg: var(--color-dialog);
-  background: var(--color-dialog);
-  color: var(--color-on-dialog);
-  border-color: var(--color-dialog-frame);
-  box-shadow: var(--shadow-lg);
+.win-body {
+  padding: clamp(1rem, 2.5vw, 1.5rem) clamp(1ch, 2.5vw, 3ch);
 }
-.dialog .frame-title {
-  left: 50%;
-  transform: translate(-50%, -55%);
-  color: var(--color-on-dialog);
-  white-space: nowrap;
+.win.focus,
+.win:hover,
+.win:focus-within {
+  border-color: var(--color-primary);
 }
-.dialog a {
-  color: var(--color-dialog-accent);
-}
-.dialog a:hover {
-  background: var(--color-dialog-accent);
-  color: var(--color-dialog);
-}
-.dialog .btn {
-  background: #ffffff;
-  color: #000000;
-}
-.dialog .btn-primary {
-  background: var(--color-select);
-  color: var(--color-on-select);
+.win.focus > .win-title,
+.win:hover > .win-title,
+.win:focus-within > .win-title {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 /* Blinking block cursor: the page's only ambient motion. */
 .cursor {
   display: inline-block;
   width: 0.6em;
-  height: 1.05em;
+  height: 1.1em;
   margin-left: 0.15em;
   vertical-align: text-bottom;
   background: currentColor;
@@ -344,15 +306,15 @@ p {
 }
 
 ::-webkit-scrollbar {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-select);
+  background: var(--color-bar);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-bg);
-  border: 3px solid var(--color-select);
+  background: var(--color-border-strong);
+  border: 3px solid var(--color-bar);
 }
 
 @media (prefers-reduced-motion: reduce) {

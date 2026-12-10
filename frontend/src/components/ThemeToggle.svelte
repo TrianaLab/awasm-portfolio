@@ -4,7 +4,7 @@
 
   // The visible word names the theme you switch to, and the accessible name
   // contains it (WCAG 2.5.3).
-  const next = $derived(theme.mode === 'dark' ? 'Light' : 'Blue');
+  const next = $derived(theme.mode === 'dark' ? 'Light' : 'Dark');
 </script>
 
 <button

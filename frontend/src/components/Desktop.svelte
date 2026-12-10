@@ -101,15 +101,12 @@
 </div>
 
 <style>
-  /* Dithered desktop, the 2×2 checker text-mode shells filled the screen
-     with. */
   .desktop {
     position: relative;
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    background: repeating-conic-gradient(var(--color-dither) 0 25%, var(--color-dither-alt) 0 50%) 0 0 / 4px
-      4px;
+    background: var(--color-bg);
   }
 
   .empty {
@@ -124,23 +121,17 @@
   .empty p {
     margin: 0;
     padding: 0.25rem 2ch;
-    background: var(--color-dialog);
-    color: var(--color-on-dialog);
+    color: var(--color-text-muted);
   }
   .action {
     min-height: var(--tap);
     padding: 0 2ch;
-    background: var(--color-select);
-    color: var(--color-on-select);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
     font-weight: 700;
-    box-shadow: 1ch 0.4em 0 var(--color-shadow);
-  }
-  .action:active {
-    transform: translate(1ch, 0.4em);
-    box-shadow: none;
   }
 
-  /* Minimized windows sit in a task bar along the bottom edge. */
+  /* Minimized windows sit in a bar along the bottom edge. */
   .dock {
     position: absolute;
     left: 0;
@@ -149,8 +140,8 @@
     display: flex;
     gap: 1ch;
     padding: 0 1ch;
-    background: var(--color-dialog);
-    color: var(--color-on-dialog);
+    background: var(--color-bar);
+    color: var(--color-text-muted);
     z-index: 1000;
   }
   .dock-item {
@@ -159,19 +150,18 @@
     gap: 1ch;
     min-height: var(--tap);
     padding: 0 1ch;
-    font-family: var(--font-display);
-    font-size: 1.2rem;
+    font-size: 0.85rem;
     color: inherit;
   }
   .dock-item:hover {
-    background: var(--color-select);
-    color: var(--color-on-select);
+    background: var(--color-bg-subtle);
+    color: var(--color-text);
   }
 
   .snap-preview {
     position: absolute;
     pointer-events: none;
-    border: 4px double var(--color-border-strong);
+    border: 2px dashed var(--color-primary);
     z-index: 5;
   }
 </style>

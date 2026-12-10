@@ -220,8 +220,8 @@
       onpointerup={onChromePointerUp}
       onpointercancel={onChromePointerUp}
     >
-      <!-- Text-mode window controls: close on the left, minimize and zoom on
-           the right, each a bracketed glyph like the DOS-era originals. -->
+      <!-- Text window controls, close on the left, minimize and zoom on the
+           right: a tiling WM's title bar with just enough to drive it. -->
       <button class="ctl" aria-label="Close window" title="Close" onclick={() => manager.close(win.id)}
         >[■]</button
       >
@@ -257,9 +257,8 @@
     position: absolute;
     display: flex;
     flex-direction: column;
-    background: #000000;
-    border: 4px double var(--color-dialog);
-    box-shadow: var(--shadow-md);
+    background: var(--term-bg);
+    border: 2px solid var(--color-border);
     min-width: 360px;
     min-height: 220px;
   }
@@ -274,7 +273,7 @@
       height 120ms steps(3);
   }
   .window.focused {
-    border-color: var(--color-border-strong);
+    border-color: var(--color-primary);
   }
 
   .chrome {
@@ -282,17 +281,16 @@
     align-items: center;
     gap: 1ch;
     padding: 0 0.5ch;
-    background: var(--color-dialog);
-    color: var(--color-on-dialog);
-    font-family: var(--font-display);
-    font-size: 1.25rem;
+    background: var(--color-bg-subtle);
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
     cursor: default;
     user-select: none;
     touch-action: none;
   }
   .window.focused .chrome {
-    background: var(--color-select);
-    color: var(--color-on-select);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
   }
   .chrome:active {
     cursor: grabbing;
@@ -306,8 +304,8 @@
     color: inherit;
   }
   .ctl:hover {
-    background: var(--color-on-select);
-    color: var(--color-select);
+    background: var(--color-on-primary);
+    color: var(--color-primary);
   }
 
   .title {
@@ -399,7 +397,7 @@
     display: flex;
     align-items: flex-end;
     justify-content: flex-end;
-    color: var(--color-dialog);
+    color: var(--color-border-strong);
     font-size: 12px;
     line-height: 1;
   }

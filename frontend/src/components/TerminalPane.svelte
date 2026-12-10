@@ -101,19 +101,12 @@
     gap: 1ch;
     min-height: var(--tap);
     padding: 0 1ch;
-    background: var(--color-dialog);
-    color: var(--color-on-dialog);
+    background: var(--color-bg-subtle);
+    color: var(--color-text);
     white-space: nowrap;
-    box-shadow: 1ch 0.4em 0 var(--color-shadow);
-    margin-right: 1ch;
   }
   .chip:hover {
-    background: var(--color-select);
-    color: var(--color-on-select);
-  }
-  .chip:active {
-    transform: translate(1ch, 0.4em);
-    box-shadow: none;
+    background: var(--color-border-strong);
   }
   .chip code {
     font-family: var(--font-mono);
@@ -121,6 +114,7 @@
   }
   .chip-state {
     font-size: 0.75rem;
+    color: var(--color-text-muted);
   }
 
   @media (max-width: 780px) {

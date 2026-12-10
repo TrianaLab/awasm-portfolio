@@ -31,10 +31,11 @@
 </footer>
 
 <style>
+  /* A status bar along the bottom, like a polybar bottom bar. */
   .statusbar {
     margin-top: auto;
-    background: var(--color-select);
-    color: var(--color-on-select);
+    background: var(--color-bar);
+    color: var(--color-text-muted);
   }
   .inner {
     display: flex;
@@ -46,12 +47,8 @@
     padding: 0.75rem var(--page-pad);
     font-size: 0.9rem;
   }
-  .statusbar :global(a) {
-    color: inherit;
-  }
   .statusbar :global(a:hover) {
-    background: var(--color-on-select);
-    color: var(--color-select);
+    color: var(--color-text);
   }
   .contact {
     display: flex;
