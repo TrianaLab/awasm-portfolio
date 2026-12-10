@@ -134,10 +134,9 @@ test.describe('portfolio', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     const landing = (id: string) =>
       expect
-        .poll(
-          () => page.locator(`#${id}`).evaluate((el) => Math.round(el.getBoundingClientRect().top)),
-          { timeout: 10_000 },
-        )
+        .poll(() => page.locator(`#${id}`).evaluate((el) => Math.round(el.getBoundingClientRect().top)), {
+          timeout: 10_000,
+        })
         // scroll-padding-top is 76px; anything above 0 is under the sticky
         // header, anything far below it never scrolled at all.
         .toBeLessThan(140);
@@ -177,20 +176,23 @@ test.describe('portfolio', () => {
       // .btn transitions its colours over 200ms; computed style mid-transition
       // is an interpolated blend, not the value the user ends up looking at.
       await page.waitForTimeout(300);
-      const ratio = await page.locator('.btn-primary').first().evaluate((el) => {
-        const channels = (s: string) => (s.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number);
-        const luminance = ([r, g, b]: number[]) => {
-          const lin = (c: number) => {
-            const v = c / 255;
-            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      const ratio = await page
+        .locator('.btn-primary')
+        .first()
+        .evaluate((el) => {
+          const channels = (s: string) => (s.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number);
+          const luminance = ([r, g, b]: number[]) => {
+            const lin = (c: number) => {
+              const v = c / 255;
+              return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+            };
+            return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
           };
-          return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-        };
-        const style = getComputedStyle(el);
-        const fg = luminance(channels(style.color));
-        const bg = luminance(channels(style.backgroundColor));
-        return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
-      });
+          const style = getComputedStyle(el);
+          const fg = luminance(channels(style.color));
+          const bg = luminance(channels(style.backgroundColor));
+          return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+        });
       expect(ratio, `${mode} theme primary button contrast`).toBeGreaterThanOrEqual(4.5);
     }
   });
@@ -299,7 +301,10 @@ test.describe('portfolio', () => {
     try {
       const [download] = await Promise.all([
         page.waitForEvent('download', { timeout: 30_000 }),
-        page.getByRole('button', { name: /download résumé/i }).first().click(),
+        page
+          .getByRole('button', { name: /download résumé/i })
+          .first()
+          .click(),
       ]);
       const filename = download.suggestedFilename();
       expect(filename).toMatch(/\.pdf$/);
@@ -533,7 +538,11 @@ test.describe('terminal', () => {
     await page.getByRole('button', { name: 'New terminal' }).click();
     await expect(page.locator('[role="dialog"]')).toHaveCount(2);
 
-    await page.locator('[role="dialog"]').last().getByRole('button', { name: /close window/i }).click();
+    await page
+      .locator('[role="dialog"]')
+      .last()
+      .getByRole('button', { name: /close window/i })
+      .click();
     await expect(page.locator('[role="dialog"]')).toHaveCount(1);
   });
 
@@ -541,10 +550,17 @@ test.describe('terminal', () => {
     await page.goto(TERMINAL);
     await terminalReady(page);
 
-    await page.getByRole('button', { name: /minimize window/i }).first().click();
+    await page
+      .getByRole('button', { name: /minimize window/i })
+      .first()
+      .click();
     await expect(page.locator('[role="dialog"]')).toHaveCount(0);
 
-    await page.getByRole('toolbar', { name: /minimized windows/i }).getByRole('button').first().click();
+    await page
+      .getByRole('toolbar', { name: /minimized windows/i })
+      .getByRole('button')
+      .first()
+      .click();
     await expect(page.locator('[role="dialog"]')).toHaveCount(1);
   });
 
@@ -757,7 +773,10 @@ test.describe('terminal', () => {
     expect(zBefore[1]).toBeGreaterThan(zBefore[0]);
 
     // Click the first window's chrome — should raise it above the second.
-    await page.locator('[role="dialog"]').first().click({ position: { x: 100, y: 5 } });
+    await page
+      .locator('[role="dialog"]')
+      .first()
+      .click({ position: { x: 100, y: 5 } });
     const zAfter = await page.evaluate(() => {
       const ds = Array.from(document.querySelectorAll('[role="dialog"]')) as HTMLElement[];
       return ds.map((d) => parseInt(d.style.zIndex, 10));
@@ -784,13 +803,11 @@ test.describe('terminal', () => {
     await page.keyboard.press('Enter');
     await page.waitForTimeout(400);
 
-    // Switch back to the resume view; refreshResume must refetch and the
-    // recreated (empty) resume should render — no Experience section.
+    // Switch back to the resume view; refreshResume must refetch. `create`
+    // seeds demo data, so the preloaded location must be gone from the page.
     await nav(page, 'Education').click();
     await page.waitForTimeout(500);
     const body = await page.locator('main').innerText();
-    expect(body, 'after recreate the resume should be empty — no Experience section').not.toContain(
-      'Experience',
-    );
+    expect(body, 'after recreate the home view should show the new document').not.toContain('Sevilla');
   });
 });

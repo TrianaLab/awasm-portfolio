@@ -130,8 +130,8 @@
     padding: 0 0.7rem;
     border-radius: var(--radius-sm);
     color: var(--color-text-muted);
-    font-size: 0.9rem;
-    font-weight: 500;
+    font-size: 0.95rem;
+    font-weight: 700;
     text-decoration: none;
   }
   .nav a:hover {
@@ -142,8 +142,8 @@
   }
   .nav a[aria-current='page'] {
     color: var(--color-text);
-    background: var(--color-bg-subtle);
     box-shadow: inset 0 -2px 0 var(--color-accent);
+    border-radius: 0;
   }
 
   .tools {

@@ -9,6 +9,7 @@ import {
   pageTitle,
   personJsonLd,
   shortOrgName,
+  upstreamContributions,
 } from './resume-select';
 import type { Resume } from './schema';
 
@@ -23,8 +24,19 @@ const sample: Resume = {
     profiles: [{ network: 'GitHub', username: 'ada', url: 'https://github.com/ada' }],
   },
   work: [
-    { name: 'Analytical Co', position: 'Principal', url: 'https://analytical.example', startDate: '2024-01-01' },
-    { name: 'Analytical Co', position: 'Senior', url: 'https://analytical.example', startDate: '2022-01-01', endDate: '2024-01-01' },
+    {
+      name: 'Analytical Co',
+      position: 'Principal',
+      url: 'https://analytical.example',
+      startDate: '2024-01-01',
+    },
+    {
+      name: 'Analytical Co',
+      position: 'Senior',
+      url: 'https://analytical.example',
+      startDate: '2022-01-01',
+      endDate: '2024-01-01',
+    },
     { name: 'Babbage Engines', position: 'Analyst', startDate: '1843-01-01', endDate: '1850-01-01' },
   ],
   volunteer: [
@@ -73,6 +85,17 @@ describe('resume selectors', () => {
     expect(groups[0].roles[0].endDate).toBeUndefined();
   });
 
+  it('lists upstream contributions newest first', () => {
+    const doc: Resume = {
+      volunteer: [
+        { organization: 'old', url: 'https://x/old', startDate: '2024-01-01' },
+        { organization: 'new', url: 'https://x/new', startDate: '2026-07-20' },
+        { organization: 'mid', url: 'https://x/mid', startDate: '2025-03-08' },
+      ],
+    };
+    expect(upstreamContributions(doc).map((v) => v.organization)).toEqual(['new', 'mid', 'old']);
+  });
+
   it('strips the org prefix from project names', () => {
     expect(shortOrgName('TrianaLab: pacto')).toBe('pacto');
     expect(shortOrgName('Docker')).toBe('Docker');
@@ -87,9 +110,7 @@ describe('resume selectors', () => {
   it('headlines the standing label, not the current job title', () => {
     expect(headlineTitle(sample)).toBe('Mathematician');
     // Falls back to the latest position only when there is no label at all.
-    expect(headlineTitle({ ...sample, basics: { ...sample.basics, label: undefined } })).toBe(
-      'Principal',
-    );
+    expect(headlineTitle({ ...sample, basics: { ...sample.basics, label: undefined } })).toBe('Principal');
     expect(headlineTitle(null)).toBeUndefined();
   });
 

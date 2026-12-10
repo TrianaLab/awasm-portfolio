@@ -49,7 +49,7 @@
           {title ?? ''}
         {/if}
       </h3>
-      {#if dateRange}<p class="entry-dates mono">{dateRange}</p>{/if}
+      {#if dateRange}<p class="entry-dates">{dateRange}</p>{/if}
     </div>
     {#if subtitle}<p class="entry-subtitle">{subtitle}</p>{/if}
   </header>
@@ -96,7 +96,7 @@
     gap: 0.25rem 1rem;
   }
   .entry-title {
-    font-size: 1.02rem;
+    font-size: 1.1rem;
     font-weight: 600;
     margin: 0;
     color: var(--color-text);
@@ -104,14 +104,14 @@
   .entry-dates {
     margin: 0;
     color: var(--color-text-muted);
-    font-size: 0.78rem;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   .entry-subtitle {
     margin: 0.2rem 0 0 0;
-    color: var(--color-accent);
-    font-size: 0.9rem;
-    font-weight: 500;
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
   }
   .entry-summary {
     margin: 0;
@@ -126,7 +126,7 @@
   .entry-details summary {
     display: inline-flex;
     align-items: center;
-    min-height: 32px;
+    min-height: var(--tap);
     color: var(--color-text-muted);
     cursor: pointer;
   }

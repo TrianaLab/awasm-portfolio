@@ -1,53 +1,56 @@
 :root {
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
 
-  /* Dark theme (default) */
-  --color-bg: #0d1117;
-  --color-bg-elevated: #161b22;
-  --color-bg-subtle: #21262d;
-  --color-border: #30363d;
-  --color-border-strong: #4a535d;
-  --color-text: #e6edf3;
-  --color-text-muted: #9aa6b2;
-  --color-accent: #58a6ff;
-  --color-accent-soft: rgba(88, 166, 255, 0.15);
-  /* Text sitting on --color-accent. The dark theme's accent is a light blue,
-     so white on it is 2.53:1; near-black is 7.5:1. */
-  --color-on-accent: #0d1117;
-  --color-success: #3fb950;
-  --color-danger: #f85149;
+  /* Dark theme (default). Indigo night with one warm accent: albero, the
+     ochre sand of Sevilla's parks. One accent only, so the primary action is
+     the thing that stands out (Von Restorff). */
+  --color-bg: #121620;
+  --color-bg-elevated: #1a1f2b;
+  --color-bg-subtle: #242a38;
+  --color-border: #2c3343;
+  --color-border-strong: #475066;
+  --color-text: #eceef2;
+  --color-text-muted: #a4abb8;
+  --color-accent: #e7b04a;
+  --color-accent-soft: rgba(231, 176, 74, 0.16);
+  /* Near-black on albero is 9.6:1; white would be 2:1. */
+  --color-on-accent: #121620;
+  --color-success: #5cc98a;
+  --color-danger: #ff7a6b;
 
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --transition: 200ms ease;
+  --shadow-md: 0 4px 16px rgba(4, 6, 12, 0.35);
+  --shadow-lg: 0 18px 48px rgba(4, 6, 12, 0.55);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --transition: 180ms ease;
 
   /* Layout rhythm shared by the page shell and every section. */
-  --page-max: 1080px;
-  --page-pad: 1.5rem;
-  --header-h: 60px;
+  --page-max: 1120px;
+  --page-pad: clamp(1.1rem, 4vw, 2rem);
+  --header-h: 64px;
   --tap: 44px;
 }
 
 :root[data-theme='light'] {
-  --color-bg: #ffffff;
-  --color-bg-elevated: #f6f8fa;
-  --color-bg-subtle: #eaeef2;
-  --color-border: #d0d7de;
-  --color-border-strong: #a8b1ba;
-  --color-text: #1f2328;
-  /* 4.6:1 on --color-bg-elevated, so muted text still clears WCAG AA. */
-  --color-text-muted: #59636e;
-  --color-accent: #0969da;
-  --color-accent-soft: rgba(9, 105, 218, 0.1);
+  --color-bg: #f5f6f8;
+  --color-bg-elevated: #ffffff;
+  --color-bg-subtle: #eceef2;
+  --color-border: #dadee5;
+  --color-border-strong: #a9b0bc;
+  --color-text: #161a22;
+  /* 6.4:1 on white, 5.9:1 on the page background. */
+  --color-text-muted: #4f5766;
+  /* Deep albero: 5.6:1 on white, so it also works as link text. */
+  --color-accent: #8a5a00;
+  --color-accent-soft: rgba(138, 90, 0, 0.1);
   --color-on-accent: #ffffff;
   --color-success: #1a7f37;
-  --color-danger: #cf222e;
-  --shadow-md: 0 4px 16px rgba(31, 35, 40, 0.08);
-  --shadow-lg: 0 12px 40px rgba(31, 35, 40, 0.12);
+  --color-danger: #c4291c;
+  --shadow-md: 0 4px 16px rgba(22, 26, 34, 0.07);
+  --shadow-lg: 0 18px 48px rgba(22, 26, 34, 0.14);
 }
 
 * {
@@ -95,11 +98,11 @@ html {
 a {
   color: var(--color-accent);
   text-decoration: none;
-  transition: opacity var(--transition);
+  transition: color var(--transition);
 }
 a:hover {
-  opacity: 0.8;
   text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 button {
@@ -114,8 +117,14 @@ h1,
 h2,
 h3,
 h4 {
-  line-height: 1.25;
+  font-family: var(--font-display);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
   text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 /* A single visible focus treatment for every interactive element. */
@@ -191,7 +200,7 @@ h4 {
   background: var(--color-bg-elevated);
   color: var(--color-text);
   font-size: 0.95rem;
-  font-weight: 550;
+  font-weight: 700;
   cursor: pointer;
   text-decoration: none;
   transition: border-color var(--transition), background var(--transition), color var(--transition);

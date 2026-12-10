@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 export default defineConfig({
   plugins: [svelte()],
   build: {
-    outDir: resolve(__dirname, '../web'),
+    outDir: resolve(import.meta.dirname, '../web'),
     emptyOutDir: false, // preserve assets/app.wasm placed by Go build
     target: 'esnext',
     sourcemap: true,

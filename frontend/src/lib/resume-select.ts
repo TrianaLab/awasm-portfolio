@@ -49,10 +49,16 @@ export function selectedSystems(resume: Resume | null): Volunteer[] {
   );
 }
 
-/** Everything else in `volunteer` — the compact upstream-contributions list. */
+/**
+ * Everything else in `volunteer` — the compact upstream-contributions list,
+ * newest first so the most recent work sits where readers look first
+ * (serial position effect). ISO dates sort lexically.
+ */
 export function upstreamContributions(resume: Resume | null): Volunteer[] {
   const featuredUrls = new Set<string>([...FEATURED.map((f) => f.url), ...SELECTED_SYSTEM_URLS]);
-  return (resume?.volunteer ?? []).filter((v) => !v.url || !featuredUrls.has(v.url));
+  return (resume?.volunteer ?? [])
+    .filter((v) => !v.url || !featuredUrls.has(v.url))
+    .sort((a, b) => (b.startDate ?? '').localeCompare(a.startDate ?? ''));
 }
 
 export type CompanyGroup = {

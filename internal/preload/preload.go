@@ -95,7 +95,7 @@ func buildBasics(mk func(kind, name string) models.Meta) *types.Basics {
 		Email:    "edudiazasencio@gmail.com",
 		Url:      "https://edudiaz.dev",
 		Phone:    "+34 622287557",
-		Summary:  "The work of mine you can actually read is open source. Most of it sits under TrianaLab: Pacto, an OCI-distributed contract system for cloud-native services, Mira, an OTLP-native telemetry storage engine an agent can query over MCP, plus awasm-portfolio, the site serving this resume, and remake, a small CLI that ships Makefiles as OCI artifacts. My day job is platform engineering at Emergence AI. The rest goes upstream, in docs and fixes for KEDA, Artifact Hub, container2wasm, CloudTTY, Argo CD, Docker and Spin.",
+		Summary:  "The work of mine you can actually read is open source. Most of it sits under TrianaLab: Pacto, which tells you which services a change breaks before it ships and checks what is actually running, Mira, an OTLP-native telemetry storage engine an agent can query over MCP, and Aval, which turns test results into signed OCI artifacts so a heavy test runs once and is reused wherever its inputs match. Alongside them sit awasm-portfolio, the site serving this resume, and remake, a small CLI that ships Makefiles as OCI artifacts. My day job is platform engineering at Emergence AI. The rest goes upstream, in docs and fixes for KEDA, Artifact Hub, container2wasm, CloudTTY, Argo CD, Docker and Spin.",
 		Location: types.Location{
 			PostalCode:  "41010",
 			City:        "Sevilla",
@@ -230,6 +230,14 @@ func buildEducation(mk func(kind, name string) models.Meta) []types.Education {
 func buildVolunteer(mk func(kind, name string) models.Meta) []types.Volunteer {
 	return []types.Volunteer{
 		{
+			Meta:         mk("volunteer", "volunteer-trianalab-aval"),
+			Organization: "TrianaLab: aval",
+			Position:     "Author and maintainer",
+			URL:          "https://github.com/TrianaLab/aval",
+			StartDate:    "2026-11-05",
+			Summary:      "Verifiable test execution reuse. Aval hashes the inputs a test declares into a fingerprint, signs the result and stores it in the team's own OCI registry; a later job with the same fingerprint checks the signature against its trust policy and skips the run. If reuse cannot be proven safe, the test runs. Ships with GitHub Actions and scope generators for Go, Rust, Python, JavaScript, Java and .NET, with no server and no database beside the registry.",
+		},
+		{
 			Meta:         mk("volunteer", "volunteer-trianalab-mira"),
 			Organization: "TrianaLab: mira",
 			Position:     "Author and maintainer",
@@ -243,7 +251,7 @@ func buildVolunteer(mk func(kind, name string) models.Meta) []types.Volunteer {
 			Position:     "Author and maintainer",
 			URL:          "https://github.com/TrianaLab/pacto",
 			StartDate:    "2026-03-03",
-			Summary:      "An OCI-distributed contract system for cloud-native services, built from a CLI, a dashboard and a Kubernetes operator. A team writes a service's operational contract once, then validates and diffs it, distributes it through OCI registries and checks running workloads against it. Current work extends those separate contracts into a versioned operational graph.",
+			Summary:      "Tells you which services a change breaks before it ships, and checks what is actually running. Each service has one YAML contract in the OCI registry the team already runs: who owns it, what it offers, which services it calls and which of their versions it accepts. A CLI diffs contracts and computes the impact of a release on its consumers, a Kubernetes operator and an eBPF agent compare live network behaviour against what each contract declares, and a dashboard shows the fleet. Opt-in delivery (alpha) ships what the contract graph clears.",
 		},
 		{
 			Meta:         mk("volunteer", "volunteer-remake"),
@@ -392,13 +400,13 @@ func buildSkills(mk func(kind, name string) models.Meta) []types.Skill {
 			Meta:     mk("skill", "skill-observability"),
 			Skill:    "Observability",
 			Level:    "Advanced",
-			Keywords: []string{"Prometheus", "Grafana", "OpenTelemetry"},
+			Keywords: []string{"Prometheus", "Grafana", "OpenTelemetry", "eBPF", "Apache Arrow"},
 		},
 		{
 			Meta:     mk("skill", "skill-security-networking"),
 			Skill:    "Security and Networking",
 			Level:    "Advanced",
-			Keywords: []string{"Kubernetes security (CKS)", "Vault", "Secrets management", "Cloud networking", "Network security", "Telecom networking"},
+			Keywords: []string{"Kubernetes security (CKS)", "Vault", "Secrets management", "Sigstore and supply-chain signing", "Cloud networking", "Network security", "Telecom networking"},
 		},
 		{
 			Meta:     mk("skill", "skill-platform-engineering"),
