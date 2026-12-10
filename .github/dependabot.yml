@@ -17,3 +17,12 @@ updates:
     schedule:
       interval: "weekly"
     rebase-strategy: "auto"
+
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+    rebase-strategy: "auto"
+    groups:
+      frontend:
+        patterns: ["*"]

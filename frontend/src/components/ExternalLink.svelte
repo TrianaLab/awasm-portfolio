@@ -7,27 +7,17 @@
   let {
     href,
     context,
+    class: cls = '',
     children,
-  }: { href: string; context?: string; children: Snippet } = $props();
+  }: { href: string; context?: string; class?: string; children: Snippet } = $props();
 </script>
 
-<a class="ext" {href} target="_blank" rel="noreferrer noopener">
-  {@render children()}<span class="sr-only">{context ? `, ${context}` : ''} (opens in a new tab)</span
-  ><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M7 17 17 7M9 7h8v8" />
-  </svg>
+<a class="ext {cls}" {href} target="_blank" rel="noreferrer noopener">
+  {@render children()}<span class="sr-only">{context ? `, ${context}` : ''} (opens in a new tab)</span>
 </a>
 
 <style>
   .ext {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-size: inherit;
     word-break: break-word;
-  }
-  .ext svg {
-    flex: none;
-    opacity: 0.7;
   }
 </style>

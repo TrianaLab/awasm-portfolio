@@ -37,24 +37,23 @@
   }}
 />
 
-<header class="topbar">
-  <a class="brand" href="#/" onclick={closeMenu}>
-    <span class="brand-mark" aria-hidden="true">~/</span>
-    <span class="brand-name">{DOMAIN}</span>
-  </a>
+<!-- Workspace bar: each section is a numbered workspace, as in i3 or sway.
+     The number is decoration (aria-hidden), so link names stay "Work" etc. -->
+<header class="bar">
+  <a class="brand" href="#/" onclick={closeMenu}>{DOMAIN}</a>
 
   <!-- One list at every viewport. Below 780px it collapses behind a text
        "Menu" button rather than an ambiguous glyph. -->
   <nav class="nav" class:open={menuOpen} id="primary-nav" aria-label="Primary">
     <ul>
-      {#each NAV as item (item.href)}
+      {#each NAV as item, i (item.href)}
         <li>
           <a
             href={item.href}
             aria-current={isCurrent(item.href) ? 'page' : undefined}
             onclick={closeMenu}
           >
-            {item.label}
+            <span class="num" aria-hidden="true">{i + 1}</span>{item.label}
           </a>
         </li>
       {/each}
@@ -66,7 +65,7 @@
     <ThemeToggle {theme} />
     <button
       type="button"
-      class="btn menu-toggle"
+      class="btn btn-icon menu-toggle"
       aria-expanded={menuOpen}
       aria-controls="primary-nav"
       bind:this={toggleEl}
@@ -78,38 +77,29 @@
 </header>
 
 <style>
-  .topbar {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    min-height: var(--header-h);
-    padding: 0 var(--page-pad);
-    border-bottom: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-bg) 88%, transparent);
-    backdrop-filter: blur(10px);
+  .bar {
     position: sticky;
     top: 0;
     z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+    min-height: var(--tap);
+    padding: 0 var(--gap);
+    background: var(--color-bar);
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
   }
 
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
     min-height: var(--tap);
-    font-family: var(--font-mono);
-    font-weight: 600;
-    font-size: 0.95rem;
-    color: var(--color-text);
+    padding-right: 1ch;
+    color: var(--color-primary-ink);
+    font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
-  }
-  .brand:hover {
-    opacity: 1;
-    text-decoration: none;
-  }
-  .brand-mark {
-    color: var(--color-accent);
   }
 
   .nav {
@@ -118,7 +108,6 @@
   .nav ul {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -126,56 +115,53 @@
   .nav a {
     display: inline-flex;
     align-items: center;
+    gap: 0.5ch;
     min-height: var(--tap);
-    padding: 0 0.7rem;
-    border-radius: var(--radius-sm);
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
-    font-weight: 500;
+    padding: 0 1.25ch;
+    color: inherit;
     text-decoration: none;
+    text-transform: lowercase;
+  }
+  .num::after {
+    content: ':';
   }
   .nav a:hover {
-    color: var(--color-text);
     background: var(--color-bg-subtle);
-    opacity: 1;
-    text-decoration: none;
+    color: var(--color-text);
   }
   .nav a[aria-current='page'] {
-    color: var(--color-text);
-    background: var(--color-bg-subtle);
-    box-shadow: inset 0 -2px 0 var(--color-accent);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 700;
   }
 
   .tools {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
     margin-left: auto;
   }
 
   .menu-toggle {
     display: none;
-    padding: 0 0.9rem;
-    font-size: 0.85rem;
   }
 
   @media (max-width: 780px) {
-    .topbar {
+    .bar {
       flex-wrap: wrap;
-      gap: 0.5rem;
-      padding: 0.5rem 1rem;
+      gap: 0;
+      padding: 0 0.5ch;
     }
     .menu-toggle {
       display: inline-flex;
     }
-    /* Collapsed: the whole list leaves the layout and the a11y tree. */
+    /* Collapsed: the whole list leaves the layout and the a11y tree. Open,
+       it drops down as a full-width list of workspaces. */
     .nav {
       display: none;
       order: 3;
       flex-basis: 100%;
-      margin: 0 0 0.25rem;
-      border-top: 1px solid var(--color-border);
-      padding-top: 0.4rem;
+      margin: 0 0 0.5rem;
+      border-top: 2px solid var(--color-border);
     }
     .nav.open {
       display: block;
@@ -183,16 +169,11 @@
     .nav ul {
       flex-direction: column;
       align-items: stretch;
-      gap: 0.15rem;
     }
     .nav a {
-      font-size: 1rem;
-      padding: 0 0.75rem;
-    }
-    .nav a[aria-current='page'] {
-      box-shadow: none;
-      background: var(--color-accent-soft);
-      color: var(--color-accent);
+      display: flex;
+      padding: 0 2ch;
+      font-size: 1.05rem;
     }
   }
 </style>

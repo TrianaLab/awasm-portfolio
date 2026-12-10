@@ -8,8 +8,8 @@ By participating in this project, you agree to abide by the [Code of Conduct](CO
 
 ## Prerequisites
 
-- [Go 1.26+](https://go.dev/dl/)
-- [Node 22+](https://nodejs.org/)
+- [Go 1.27+](https://go.dev/dl/)
+- [Node 24+](https://nodejs.org/)
 - [Git](https://git-scm.com/)
 - `make`
 - [golangci-lint](https://golangci-lint.run/welcome/install/)

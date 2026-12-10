@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import type { Snippet } from 'svelte';
   import type { WindowState, WindowManager } from '../lib/windows.svelte';
 
@@ -34,15 +33,6 @@
     }
   });
 
-  // Skip the spawn animation on the very first window so the page
-  // doesn't feel like it pops in on initial load.
-  let spawned = $state(false);
-  onMount(() => {
-    requestAnimationFrame(() => {
-      spawned = true;
-    });
-  });
-
   // Sized from the desktop only. The viewport is taller than the desktop by
   // the header and the terminal chrome, so falling back to it would maximize
   // to a height the desktop then clips.
@@ -63,8 +53,16 @@
     return { left: r.left, top: r.top, w: desktopEl.clientWidth, h: desktopEl.clientHeight };
   }
 
+  /** Pointer position in desktop coordinates, the space win.x/win.y live in.
+      Mixing in viewport coordinates put the window ~200px below the pointer
+      when a maximized window was dragged off its snap. */
+  function pointer(event: PointerEvent): { x: number; y: number } {
+    const desk = desktopRect();
+    return { x: event.clientX - (desk?.left ?? 0), y: event.clientY - (desk?.top ?? 0) };
+  }
+
   function onChromePointerDown(event: PointerEvent) {
-    if ((event.target as HTMLElement).closest('.traffic')) return; // dot click
+    if ((event.target as HTMLElement).closest('.ctl')) return; // control click
     manager.focus(win.id);
     // Manual double-click detection: setPointerCapture below swallows
     // the native dblclick event, so we track click cadence ourselves
@@ -76,12 +74,14 @@
       return;
     }
     lastChromeClickAt = now;
-    dragOffset = { x: event.clientX - win.x, y: event.clientY - win.y };
+    const p = pointer(event);
+    dragOffset = { x: p.x - win.x, y: p.y - win.y };
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   }
 
   function onChromePointerMove(event: PointerEvent) {
     if (!dragOffset) return;
+    const p = pointer(event);
 
     // macOS/Win11 behavior: dragging a window that is currently
     // snapped or maximized restores its previous geometry as soon as
@@ -89,8 +89,8 @@
     // relative horizontal position within the (now smaller) title bar
     // so the window stays under the pointer instead of jumping.
     if (win.previousGeometry) {
-      const dxFromStart = Math.abs(event.clientX - (win.x + dragOffset.x));
-      const dyFromStart = Math.abs(event.clientY - (win.y + dragOffset.y));
+      const dxFromStart = Math.abs(p.x - (win.x + dragOffset.x));
+      const dyFromStart = Math.abs(p.y - (win.y + dragOffset.y));
       if (dxFromStart >= 6 || dyFromStart >= 6) {
         const prev = win.previousGeometry;
         const ratioX = win.w > 0 ? dragOffset.x / win.w : 0.5;
@@ -104,11 +104,9 @@
       }
     }
 
-    manager.move(win.id, event.clientX - dragOffset.x, event.clientY - dragOffset.y);
+    manager.move(win.id, p.x - dragOffset.x, p.y - dragOffset.y);
     const desk = desktopRect();
-    if (desk) {
-      manager.updateSnapHint(event.clientX - desk.left, event.clientY - desk.top, desk.w, desk.h);
-    }
+    if (desk) manager.updateSnapHint(p.x, p.y, desk.w, desk.h);
   }
 
   function onChromePointerUp(event: PointerEvent) {
@@ -200,7 +198,6 @@
 {#if !win.minimized}
   <div
     class="window"
-    class:spawned
     class:animating={win.animating}
     class:focused
     role="dialog"
@@ -223,12 +220,16 @@
       onpointerup={onChromePointerUp}
       onpointercancel={onChromePointerUp}
     >
-      <div class="traffic">
-        <button class="dot dot-red" aria-label="Close window" onclick={() => manager.close(win.id)}></button>
-        <button class="dot dot-yellow" aria-label="Minimize window" onclick={() => manager.minimize(win.id)}></button>
-        <button class="dot dot-green" aria-label="Maximize window" onclick={maximize}></button>
-      </div>
+      <!-- Text window controls, close on the left, minimize and zoom on the
+           right: a tiling WM's title bar with just enough to drive it. -->
+      <button class="ctl" aria-label="Close window" title="Close" onclick={() => manager.close(win.id)}
+        >[■]</button
+      >
       <span class="title">{win.title}</span>
+      <button class="ctl" aria-label="Minimize window" title="Minimize" onclick={() => manager.minimize(win.id)}
+        >[↓]</button
+      >
+      <button class="ctl" aria-label="Maximize window" title="Maximize" onclick={maximize}>[↑]</button>
     </div>
 
     <div class="content">{@render children()}</div>
@@ -256,128 +257,63 @@
     position: absolute;
     display: flex;
     flex-direction: column;
-    background: var(--color-bg-elevated);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-lg);
-    overflow: hidden;
+    background: var(--term-bg);
+    border: 2px solid var(--color-border);
     min-width: 360px;
     min-height: 220px;
-    /* Open animation: scale up + fade in. `.spawned` is toggled on
-       next-frame so the initial render lands in the "small/transparent"
-       state, then transitions to the rest one tick later. */
-    transform: scale(0.97);
-    opacity: 0;
-    transition: transform 180ms ease, opacity 180ms ease, border-color var(--transition), box-shadow var(--transition);
   }
-  .window.spawned {
-    transform: scale(1);
-    opacity: 1;
-  }
-  /* Only transition geometry when the change is programmatic
-     (maximize/snap/restore). Drag and edge-resize set .animating=false
-     so they stay frame-perfect. */
+  /* Programmatic geometry changes (maximize/snap/restore) step instead of
+     gliding: text-mode screens redrew, they did not tween. Drag and
+     edge-resize stay frame-perfect. */
   .window.animating {
     transition:
-      left 180ms ease,
-      top 180ms ease,
-      width 180ms ease,
-      height 180ms ease,
-      transform 180ms ease,
-      opacity 180ms ease,
-      border-color var(--transition),
-      box-shadow var(--transition);
+      left 120ms steps(3),
+      top 120ms steps(3),
+      width 120ms steps(3),
+      height 120ms steps(3);
   }
   .window.focused {
-    border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
-    box-shadow:
-      var(--shadow-lg),
-      0 0 0 1px color-mix(in srgb, var(--color-accent) 25%, transparent);
+    border-color: var(--color-primary);
   }
 
   .chrome {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.55rem 0.8rem;
+    gap: 1ch;
+    padding: 0 0.5ch;
     background: var(--color-bg-subtle);
-    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
     cursor: default;
     user-select: none;
     touch-action: none;
+  }
+  .window.focused .chrome {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
   }
   .chrome:active {
     cursor: grabbing;
   }
 
-  .traffic {
-    display: flex;
-    gap: 0.4rem;
+  .ctl {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0 0.25ch;
+    font: inherit;
+    color: inherit;
   }
-  .traffic:hover .dot::before {
-    opacity: 1;
-  }
-  .dot {
-    position: relative;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    transition: filter var(--transition);
-  }
-  .dot::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px;
-    font-weight: 700;
-    color: rgba(0, 0, 0, 0.55);
-    line-height: 1;
-    opacity: 0;
-    transition: opacity 120ms ease;
-    pointer-events: none;
-  }
-  .dot:hover {
-    filter: brightness(1.05);
-  }
-  .dot-red {
-    background: #ff5f56;
-  }
-  .dot-red::before {
-    content: '×';
-    font-size: 12px;
-  }
-  .dot-yellow {
-    background: #ffbd2e;
-  }
-  .dot-yellow::before {
-    content: '−';
-    font-size: 11px;
-  }
-  .dot-green {
-    background: #27c93f;
-  }
-  .dot-green::before {
-    content: '⛶';
-    font-size: 9px;
+  .ctl:hover {
+    background: var(--color-on-primary);
+    color: var(--color-primary);
   }
 
   .title {
     flex: 1;
     text-align: center;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--color-text-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    margin-right: 60px;
   }
 
   .content {
@@ -457,26 +393,21 @@
     z-index: 3;
     /* Keep the classic visible grip on the SE corner so users know
        the window is resizable. */
-    background: linear-gradient(
-      135deg,
-      transparent 50%,
-      var(--color-text-muted) 50%,
-      var(--color-text-muted) 60%,
-      transparent 60%,
-      transparent 70%,
-      var(--color-text-muted) 70%,
-      var(--color-text-muted) 80%,
-      transparent 80%
-    );
-    opacity: 0.45;
+    /* Text-mode resize grip. */
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    color: var(--color-border-strong);
+    font-size: 12px;
+    line-height: 1;
   }
-  .rz-se:hover {
-    opacity: 0.9;
+  .rz-se::after {
+    content: '◢';
   }
 
   /* ─── Mobile (phone) ─────────────────────────────────────────────────
      Below 640 px the windowing metaphor breaks down — a 360-px wide
-     chrome with traffic dots and an 18-row terminal doesn't fit. Force
+     window and an 18-row terminal don't fit. Force
      the window to fill the desktop, hide the resize handles, and shrink
      the chrome so it doesn't eat half the height. The drag handle stays
      enabled but harmless (the window already fills the viewport). */
@@ -486,15 +417,8 @@
       top: 0 !important;
       width: 100% !important;
       height: 100% !important;
-      border-radius: 0;
       border: none;
-    }
-    .chrome {
-      padding: 0.4rem 0.6rem;
-    }
-    .title {
-      font-size: 0.7rem;
-      margin-right: 0;
+      box-shadow: none;
     }
     .rz {
       display: none;

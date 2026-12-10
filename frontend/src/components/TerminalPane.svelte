@@ -26,7 +26,6 @@
 
   <div class="bar">
     <p class="lede">
-      <span class="mono prompt" aria-hidden="true">$</span>
       A Go CLI compiled to WebAssembly, serving the résumé as <code>kubectl</code>-style
       resources. Nothing is pre-recorded: the completion and the error messages come from the
       binary itself.
@@ -73,62 +72,48 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem 1.5rem;
+    gap: 0.75rem 2ch;
     padding: 0.6rem var(--page-pad);
-    border-bottom: 1px solid var(--color-border);
   }
   .lede {
     margin: 0;
-    max-width: 72ch;
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-  }
-  .prompt {
-    color: var(--color-success);
-    margin-right: 0.35rem;
+    max-width: 80ch;
+    font-size: 0.9rem;
   }
   .lede code {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--color-text);
+    color: var(--color-accent);
   }
 
   .suggestions {
-    padding: 0.5rem var(--page-pad);
-    border-bottom: 1px solid var(--color-border);
+    padding: 0 var(--page-pad) 0.75rem;
     overflow-x: auto;
   }
   .suggestions ul {
     display: flex;
-    gap: 0.4rem;
+    gap: 1ch;
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 0 0 0.4em;
   }
   .chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 1ch;
     min-height: var(--tap);
-    padding: 0 0.7rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-bg-elevated);
+    padding: 0 1ch;
+    background: var(--color-bg-subtle);
     color: var(--color-text);
     white-space: nowrap;
-    transition: border-color var(--transition);
   }
   .chip:hover {
-    border-color: var(--color-accent);
+    background: var(--color-border-strong);
   }
   .chip code {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.85rem;
   }
   .chip-state {
-    font-size: 0.65rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.75rem;
     color: var(--color-text-muted);
   }
 

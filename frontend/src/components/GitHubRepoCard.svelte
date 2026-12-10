@@ -111,55 +111,34 @@
   .card {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 1ch;
     min-height: var(--tap);
-    padding: 0.35rem 0.75rem 0.35rem 0.6rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-bg-subtle);
-    color: var(--color-text);
-    text-decoration: none;
-    transition: border-color var(--transition), background var(--transition);
-  }
-  .card:hover {
-    border-color: var(--color-accent);
-    background: var(--color-bg-elevated);
+    padding: 0 1ch;
+    border: 2px solid currentColor;
+    color: inherit;
     text-decoration: none;
   }
   .icon {
     display: inline-flex;
-    align-items: center;
-    color: var(--color-text-muted);
   }
   .body {
     display: inline-flex;
     flex-direction: column;
-    gap: 0.1rem;
+    line-height: 1.3;
   }
   .name {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--color-text);
+    font-size: 0.85rem;
+    font-weight: 700;
     white-space: nowrap;
   }
   .meta {
     display: inline-flex;
-    align-items: center;
-    gap: 0.65rem;
-    color: var(--color-text-muted);
-    font-size: 0.7rem;
-    font-family: var(--font-mono);
+    gap: 2ch;
+    font-size: 0.75rem;
   }
   .meta-item {
     display: inline-flex;
     align-items: center;
-    gap: 0.2rem;
-  }
-
-  @media (max-width: 720px) {
-    .body {
-      display: none;
-    }
+    gap: 0.5ch;
   }
 </style>

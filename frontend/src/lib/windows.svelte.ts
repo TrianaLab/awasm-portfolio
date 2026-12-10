@@ -93,8 +93,8 @@ export function createWindowManager(): WindowManager {
     offset: number,
   ): { x: number; y: number; w: number; h: number } {
     const isPhone = desktopW < 640;
-    const ratioW = isPhone ? 0.96 : 0.7;
-    const ratioH = isPhone ? 0.88 : 0.7;
+    const ratioW = isPhone ? 0.96 : 0.9;
+    const ratioH = isPhone ? 0.88 : 0.86;
     const minW = isPhone ? 320 : 600;
     const minH = isPhone ? 320 : 380;
     const w = Math.max(minW, Math.round(desktopW * ratioW));

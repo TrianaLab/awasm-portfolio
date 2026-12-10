@@ -43,4 +43,4 @@ ci-test:
 
 ci-ui:
 	@echo "==> Frontend: install, type-check, lint, test, build..."
-	cd frontend && npm ci --ignore-scripts && npm run check && npm test && npm run build
+	cd frontend && npm ci --ignore-scripts && npm run check && npm run lint && npm test && npm run build

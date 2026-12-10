@@ -11,7 +11,8 @@
   let fit: FitAddon;
   let resizeObserver: ResizeObserver | null = null;
 
-  const PROMPT = '\x1b[32medudiaz.dev\x1b[0m\x1b[34m$\x1b[0m ';
+  // Debian/Ubuntu default bash prompt: green user@host, blue path.
+  const PROMPT = '\x1b[1;92meduardo@edudiaz\x1b[0m:\x1b[1;94m~\x1b[0m$ ';
   // Color codes used in WELCOME (kept short for readability):
   //   \x1b[36m cyan (logo)   \x1b[33m yellow (callout)
   //   \x1b[90m grey (hint)   \x1b[0m  reset
@@ -19,19 +20,50 @@
   // same résumé, so it opens on a prompt with a short, honest menu instead
   // of auto-flooding the screen with output the visitor didn't ask for.
   const WELCOME = [
-    '\x1b[36m  __ ___      ____ _ ___ _ __ ___    \x1b[0m',
-    '\x1b[36m / _` \\ \\ /\\ / / _` / __| \'_ ` _ \\   \x1b[0m',
-    '\x1b[36m| (_| |\\ V  V / (_| \\__ \\ | | | | |  \x1b[0m',
-    '\x1b[36m \\__,_| \\_/\\_/ \\__,_|___/_| |_| |_|  \x1b[0m',
+    '\x1b[96m  __ ___      ____ _ ___ _ __ ___    \x1b[0m',
+    '\x1b[96m / _` \\ \\ /\\ / / _` / __| \'_ ` _ \\   \x1b[0m',
+    '\x1b[96m| (_| |\\ V  V / (_| \\__ \\ | | | | |  \x1b[0m',
+    '\x1b[96m \\__,_| \\_/\\_/ \\__,_|___/_| |_| |_|  \x1b[0m',
     '',
     '\x1b[90m# Welcome. Eduardo\'s resume, exposed as kubectl resources.\x1b[0m',
-    '\x1b[90m# Tab completes commands and names · kubectl --help lists everything\x1b[0m',
+    '\x1b[90m# Tab completes commands and names; kubectl --help lists everything\x1b[0m',
     '',
     ...TERMINAL_SUGGESTIONS.map(
       (s) => `\x1b[90m#  \x1b[0m\x1b[36m${s.command}\x1b[0m\x1b[90m  ${s.hint}\x1b[0m`,
     ),
     '',
   ];
+
+  // Plex Mono, not the VT323 used for the page chrome: xterm lays text on a
+  // fixed cell grid and VT323's glyph widths break it ("staf f").
+  const FONT = 'IBM Plex Mono';
+  const FALLBACK_FONT = 'SF Mono, Consolas, monospace';
+  // Tango, the GNOME Terminal palette the rest of the site is drawn from.
+  // Dark in both site themes: it is a terminal either way.
+  const TANGO = {
+    background: '#232729',
+    foreground: '#ebdbb2',
+    cursor: '#ebdbb2',
+    cursorAccent: '#232729',
+    selectionBackground: '#8ae234',
+    selectionForeground: '#232729',
+    black: '#2e3436',
+    red: '#cc0000',
+    green: '#4e9a06',
+    yellow: '#c4a000',
+    blue: '#729fcf',
+    magenta: '#75507b',
+    cyan: '#06989a',
+    white: '#d3d7cf',
+    brightBlack: '#555753',
+    brightRed: '#ef2929',
+    brightGreen: '#8ae234',
+    brightYellow: '#fce94f',
+    brightBlue: '#729fcf',
+    brightMagenta: '#ad7fa8',
+    brightCyan: '#34e2e2',
+    brightWhite: '#eeeeec',
+  };
 
   let input = '';
   let cursor = 0;
@@ -315,13 +347,29 @@
     redrawInput();
   }
 
+  // xterm measures its cell once, at creation, and swapping the font on a live
+  // terminal drops keystrokes typed meanwhile. So it is created once the web
+  // font is in, or after 1.5 s with the fallback if the font never arrives.
   onMount(() => {
+    let cancelled = false;
+    const fontReady = document.fonts.load(`14px ${FONT}`).catch(() => undefined);
+    const timeout = new Promise((resolve) => setTimeout(resolve, 1500));
+    void Promise.race([fontReady, timeout]).then(() => {
+      if (!cancelled) init();
+    });
+    return () => {
+      cancelled = true;
+    };
+  });
+
+  function init() {
     term = new Terminal({
-      fontFamily: 'JetBrains Mono, SF Mono, Consolas, monospace',
+      fontFamily: `${FONT}, ${FALLBACK_FONT}`,
       fontSize: 14,
       cursorBlink: true,
+      cursorStyle: 'block',
       convertEol: true,
-      theme: themeColors(),
+      theme: TANGO,
     });
     fit = new FitAddon();
     term.loadAddon(fit);
@@ -354,29 +402,13 @@
       }
     });
 
-    const updateTheme = () => {
-      term.options.theme = themeColors();
-    };
-    const observer = new MutationObserver(updateTheme);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => observer.disconnect();
-  });
+  }
 
   onDestroy(() => {
     resizeObserver?.disconnect();
     term?.dispose();
   });
 
-  function themeColors() {
-    const styles = getComputedStyle(document.documentElement);
-    const get = (v: string, fallback: string) => styles.getPropertyValue(v).trim() || fallback;
-    return {
-      background: get('--color-bg-elevated', '#161b22'),
-      foreground: get('--color-text', '#e6edf3'),
-      cursor: get('--color-accent', '#58a6ff'),
-      selectionBackground: get('--color-accent-soft', 'rgba(88, 166, 255, 0.3)'),
-    };
-  }
 </script>
 
 <div class="terminal-wrap">
@@ -401,7 +433,7 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    background: var(--color-bg-elevated);
+    background: var(--term-bg);
     overflow: hidden;
   }
 
@@ -433,5 +465,9 @@
 
   .terminal :global(.xterm) {
     height: 100%;
+  }
+  /* xterm 6 leaves its viewport black below the last row of cells. */
+  .terminal :global(.xterm-viewport) {
+    background-color: var(--term-bg) !important;
   }
 </style>

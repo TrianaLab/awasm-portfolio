@@ -35,10 +35,45 @@ export const NAV: { href: string; label: string }[] = [
   { href: '#/terminal', label: 'Terminal' },
 ];
 
+// One primary action per screen (Hick's law): the hero leads to the work,
+// the résumé is the secondary path, the terminal an optional detour.
 export const CTA = {
-  work: { href: '#/work', label: 'Explore my work' },
-  terminal: { href: '#/terminal', label: 'Open the terminal' },
-  resume: { label: 'Download résumé' },
+  work: { href: '#/work', label: 'See my work' },
+  terminal: { href: '#/terminal', label: 'Open the terminal', command: 'kubectl get all' },
+  resume: { label: 'Download résumé (PDF)' },
+  contact: { label: 'Email me' },
+} as const;
+
+/**
+ * Hero lede: one sentence a visitor can take in at a glance. The long
+ * `basics.summary` stays the canonical biography and is shown under About.
+ */
+export const HERO_LEDE =
+  'I build platform tooling in the open: contracts that say what a change breaks before it ships, telemetry an agent can read directly, and test results you only pay for once.';
+
+/**
+ * Decorative block lettering of the name for the hero (ANSI Shadow style).
+ * aria-hidden in the markup: the real <h1> text comes from `basics.name`.
+ */
+export const HERO_ART: string[] = [
+  `███████╗██████╗ ██╗   ██╗ █████╗ ██████╗ ██████╗  ██████╗
+██╔════╝██╔══██╗██║   ██║██╔══██╗██╔══██╗██╔══██╗██╔═══██╗
+█████╗  ██║  ██║██║   ██║███████║██████╔╝██║  ██║██║   ██║
+██╔══╝  ██║  ██║██║   ██║██╔══██║██╔══██╗██║  ██║██║   ██║
+███████╗██████╔╝╚██████╔╝██║  ██║██║  ██║██████╔╝╚██████╔╝
+╚══════╝╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═════╝  ╚═════╝`,
+  `██████╗ ██╗ █████╗ ███████╗
+██╔══██╗██║██╔══██╗╚══███╔╝
+██║  ██║██║███████║  ███╔╝
+██║  ██║██║██╔══██║ ███╔╝
+██████╔╝██║██║  ██║███████╗
+╚═════╝ ╚═╝╚═╝  ╚═╝╚══════╝`,
+];
+
+/** Closing section copy (peak-end rule: the page ends on a clear next step). */
+export const CONTACT = {
+  heading: 'Contact',
+  body: 'Working on something similar? I am happy to talk about platform engineering, contract-driven delivery or any of these projects.',
 } as const;
 
 export type FeaturedConfig = {
@@ -48,7 +83,6 @@ export type FeaturedConfig = {
   // proprietary field in the canonical document.
   website: string;
   websiteLabel: string;
-  eyebrow: string;
   thesis: string;
   problem: string;
   approach: string;
@@ -64,9 +98,8 @@ export const FEATURED: FeaturedConfig[] = [
     url: 'https://github.com/TrianaLab/mira',
     website: 'https://miradb.dev',
     websiteLabel: 'Visit the Mira website',
-    eyebrow: 'Latest work',
     thesis:
-      'Short term memory for autonomous systems. When an agent is handed a live incident, the telemetry should be something it can read and reason over directly, not a dashboard built for a human to squint at.',
+      'Short-term memory for autonomous systems: when an agent is handed a live incident, it reads the telemetry itself and reasons over it directly.',
     problem:
       'Every telemetry backend I have run converts OTLP into something else on the way in: rows in a column store, Parquet files, a time series index. Each conversion is a place fidelity can go missing, and most of them want a cluster and a database alongside before you get to ask the first question.',
     approach:
@@ -76,13 +109,12 @@ export const FEATURED: FeaturedConfig[] = [
     url: 'https://github.com/TrianaLab/pacto',
     website: 'https://pacto.run',
     websiteLabel: 'Visit the Pacto website',
-    eyebrow: 'Featured work',
     thesis:
-      'Pacto is to agents what Internal Developer Platforms are to humans. That is the direction, and a good part of it is still an open draft.',
+      'Operational contracts a machine can check, so a release names the services it breaks before production finds out.',
     problem:
       'What a service needs to run, and what it promises back, is rarely written down anywhere a machine can read it. It lives in Helm values and in whoever was on call last quarter, and it goes stale as soon as the code or the cluster moves. Ask what a change will break and someone has to go and find out.',
     approach:
-      'Write the contract once and push it to the same OCI registry as the image. The operator checks running workloads against it and reports what has drifted. I have a draft PR open that would take this a layer up, into a graph over services, contract revisions and deployed targets, so you can ask what a change reaches before it ships. That part is not merged yet.',
+      'Write the contract once and push it to the same OCI registry as the image. Every contract declares which versions of its dependencies it accepts, so the contracts together form a graph: pacto impact walks it to name the consumers a release breaks, and the operator and an eBPF agent compare what is running with what each contract declares. Delivery, which ships only what the graph clears, is opt-in and still alpha.',
   },
 ];
 
@@ -92,6 +124,7 @@ export const FEATURED: FeaturedConfig[] = [
  * shown separately above this list and are deliberately excluded here.
  */
 export const SELECTED_SYSTEM_URLS = [
+  'https://github.com/TrianaLab/aval',
   'https://edudiaz.dev',
   'https://github.com/TrianaLab/remake',
 ] as const;

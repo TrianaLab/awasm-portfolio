@@ -45,7 +45,7 @@ flowchart LR
 
 ## Run it locally :computer:
 
-You need Go 1.26+, Node 22+, and `make`.
+You need Go 1.27+, Node 24+, and `make`.
 
 ```bash
 # One-shot production build (Go WASM + Svelte bundle)

@@ -134,7 +134,13 @@
 <main id="main" class="main" tabindex="-1" bind:this={mainEl}>
   {#if loc.view !== 'terminal'}
     {#if loading && !resume}
-      <p class="status" role="status">Loading résumé…</p>
+      <!-- Skeleton in the shape of the hero, so the page reads as responding
+           immediately instead of blank (Doherty threshold). -->
+      <div class="skeleton" role="status" aria-label="Loading résumé">
+        <span class="sk sk-h1"></span>
+        <span class="sk sk-line"></span>
+        <span class="sk sk-line short"></span>
+      </div>
     {:else if error && !resume}
       <p class="status error" role="alert">
         Could not load the résumé data: {error}
@@ -187,6 +193,36 @@
     text-align: center;
     color: var(--color-text-muted);
     font-family: var(--font-mono);
+  }
+  .skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: clamp(3rem, 10vw, 7rem) var(--page-pad);
+  }
+  .sk {
+    display: block;
+    height: 1.4rem;
+    max-width: 38rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-subtle);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  .sk-h1 {
+    height: clamp(3rem, 11vw, 6.5rem);
+    max-width: 44rem;
+    margin-bottom: 1rem;
+  }
+  .sk.short {
+    max-width: 22rem;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
   }
   .status.error {
     color: var(--color-danger);
