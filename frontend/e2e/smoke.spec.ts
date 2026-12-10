@@ -304,7 +304,7 @@ test.describe('portfolio', () => {
       const filename = download.suggestedFilename();
       expect(filename).toMatch(/\.pdf$/);
     } catch (e) {
-      throw new Error(`download didn't fire.\nErrors:\n${errs.join('\n')}`);
+      throw new Error(`download didn't fire.\nErrors:\n${errs.join('\n')}`, { cause: e });
     }
   });
 });

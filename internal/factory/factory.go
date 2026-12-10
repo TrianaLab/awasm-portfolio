@@ -7,7 +7,7 @@ package factory
 import (
 	"fmt"
 
-	"github.com/brianvoe/gofakeit/v6"
+	"github.com/brianvoe/gofakeit/v7"
 
 	"github.com/TrianaLab/awasm-portfolio/internal/models"
 	"github.com/TrianaLab/awasm-portfolio/internal/models/types"
@@ -61,7 +61,7 @@ func newBasics(meta models.Meta) *types.Basics {
 		Email:    gofakeit.Email(),
 		Phone:    gofakeit.Phone(),
 		Url:      gofakeit.URL(),
-		Summary:  gofakeit.Sentence(20),
+		Summary:  gofakeit.Sentence(),
 		Location: types.Location{
 			City:        gofakeit.City(),
 			Region:      gofakeit.State(),
@@ -83,7 +83,7 @@ func newWork(meta models.Meta) *types.Work {
 		URL:       gofakeit.URL(),
 		StartDate: gofakeit.Date().Format("2006-01-02"),
 		EndDate:   gofakeit.Date().Format("2006-01-02"),
-		Summary:   gofakeit.Sentence(15),
+		Summary:   gofakeit.Sentence(),
 	}
 }
 
@@ -95,7 +95,7 @@ func newVolunteer(meta models.Meta) *types.Volunteer {
 		URL:          gofakeit.URL(),
 		StartDate:    gofakeit.Date().Format("2006-01-02"),
 		EndDate:      gofakeit.Date().Format("2006-01-02"),
-		Summary:      gofakeit.Sentence(15),
+		Summary:      gofakeit.Sentence(),
 	}
 }
 
@@ -118,7 +118,7 @@ func newAward(meta models.Meta) *types.Award {
 		Title:   gofakeit.BuzzWord() + " Award",
 		Date:    gofakeit.Date().Format("2006-01-02"),
 		Awarder: gofakeit.Company(),
-		Summary: gofakeit.Sentence(10),
+		Summary: gofakeit.Sentence(),
 	}
 }
 
@@ -135,11 +135,11 @@ func newCertificate(meta models.Meta) *types.Certificate {
 func newPublication(meta models.Meta) *types.Publication {
 	return &types.Publication{
 		Meta:        meta,
-		Publication: gofakeit.HipsterSentence(5),
+		Publication: gofakeit.HipsterSentence(),
 		Publisher:   gofakeit.Company(),
 		ReleaseDate: gofakeit.Date().Format("2006-01-02"),
 		URL:         gofakeit.URL(),
-		Summary:     gofakeit.Sentence(15),
+		Summary:     gofakeit.Sentence(),
 	}
 }
 
@@ -172,7 +172,7 @@ func newReference(meta models.Meta) *types.Reference {
 	return &types.Reference{
 		Meta:      meta,
 		Person:    gofakeit.Name(),
-		Reference: gofakeit.Sentence(15),
+		Reference: gofakeit.Sentence(),
 	}
 }
 
@@ -182,7 +182,7 @@ func newProject(meta models.Meta) *types.Project {
 		Project:     gofakeit.AppName(),
 		StartDate:   gofakeit.Date().Format("2006-01-02"),
 		EndDate:     gofakeit.Date().Format("2006-01-02"),
-		Description: gofakeit.Sentence(15),
+		Description: gofakeit.Sentence(),
 		URL:         gofakeit.URL(),
 		Highlights:  []string{gofakeit.BuzzWord(), gofakeit.BuzzWord()},
 	}

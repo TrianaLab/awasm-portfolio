@@ -17,18 +17,18 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-go@v6.3.0
+    - uses: actions/setup-go@v7.1.0
       with:
-        go-version: '1.26'
+        go-version: '1.27'
 
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@v7.2.0
       if: inputs.node == 'true'
       with:
-        node-version: '22'
+        node-version: '24'
         cache: 'npm'
         cache-dependency-path: frontend/package-lock.json
 
-    - uses: actions/cache@v5.0.3
+    - uses: actions/cache@v6.1.0
       with:
         path: |
           ~/.cache/go-build
@@ -43,7 +43,7 @@ runs:
 
     - name: Install golangci-lint
       if: inputs.golangci-lint == 'true'
-      uses: golangci/golangci-lint-action@v9.2.0
+      uses: golangci/golangci-lint-action@v9.3.0
       with:
         install-only: true
 
